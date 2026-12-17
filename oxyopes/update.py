@@ -49,8 +49,13 @@ def apply() -> dict:
     before = _git("rev-parse", "HEAD").stdout.strip()
     r = _git("pull", "--ff-only", "--autostash", "--quiet", timeout=90)
     if r.returncode:
-        msg = (r.stderr or r.stdout).strip().splitlines()
-        return {"ok": False, "error": msg[-1] if msg else "git pull falló"}
+        out = (r.stderr or r.stdout).strip()
+        if "fast-forward" in out or "divergent" in out or "diverg" in out:
+            return {"ok": False, "error": "Tienes commits propios que no están en GitHub: actualiza a mano con git pull"}
+        if "conflict" in out.lower():
+            return {"ok": False, "error": "Tus cambios locales chocan con la versión nueva: revisa con git status"}
+        lines = out.splitlines()
+        return {"ok": False, "error": lines[-1] if lines else "git pull falló"}
     changed = _git("diff", "--name-only", before, "HEAD").stdout.split()
     if "pyproject.toml" in changed:
         p = subprocess.run([sys.executable, "-m", "pip", "install", "-e", str(REPO), "--quiet"],

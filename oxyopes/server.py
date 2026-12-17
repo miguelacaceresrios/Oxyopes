@@ -279,11 +279,21 @@ def restart(state: State) -> None:
     if sys.platform == "win32" and not sys.stdout:
         exe = str(Path(exe).with_name("pythonw.exe"))
     srv = state.server
+    port = srv.server_address[1]
     srv.shutdown()
     srv.server_close()
-    subprocess.Popen([exe, "-m", "oxyopes", "-c", state.cfg_path, "ui", "--port", str(srv.server_address[1]),
-                      "--no-open", "--watch"], cwd=os.getcwd(),
-                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "DETACHED_PROCESS", 0))
+    # CREATE_NO_WINDOW y DETACHED_PROCESS no se pueden combinar: Windows rechaza el arranque
+    flags = (subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP) if sys.platform == "win32" else 0
+    try:
+        subprocess.Popen([exe, "-m", "oxyopes", "-c", state.cfg_path, "ui", "--port", str(port),
+                          "--no-open", "--watch"], cwd=os.getcwd(), creationflags=flags,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         start_new_session=sys.platform != "win32")
+    except OSError:
+        # No se pudo relanzar: se sigue atendiendo con el código cargado en vez de quedar apagado
+        state.server = srv = ThreadingHTTPServer(("127.0.0.1", port), srv.RequestHandlerClass)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        return
     os._exit(0)
 
 
