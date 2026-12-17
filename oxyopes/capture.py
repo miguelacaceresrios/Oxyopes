@@ -70,7 +70,9 @@ def route_slug(route: str) -> str:
 async def _shoot(browser, url: str, size: tuple[int, int], dest: Path, delay: int,
                  hide: list[str], unfix: bool, fmt: str) -> None:
     ctx = await browser.new_context(viewport={"width": size[0], "height": size[1]},
-                                    device_scale_factor=1, reduced_motion="reduce")
+                                    device_scale_factor=1, reduced_motion="reduce",
+                                    # sin esto, un CSP estricto bloquea el CSS que congela animaciones
+                                    bypass_csp=True)
     page = await ctx.new_page()
     try:
         resp = await page.goto(url, wait_until="load", timeout=45_000)
