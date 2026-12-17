@@ -32,11 +32,12 @@ cwd = "../arca/atta"
 port = 47800
 viewports = ["desktop"]
 
-[projects.remo]
-run = "go run ./cmd/remo"
-cwd = "../remo"
-port = 8787
-viewports = ["desktop"]
+# remo es solo API (POST /access, GET /health): no tiene páginas que capturar.
+# [projects.remo]
+# run = "go run ./cmd/remo"
+# cwd = "../remo"
+# port = 8787
+# viewports = ["desktop"]
 
 # ---------- Vite ----------
 
