@@ -1,6 +1,7 @@
 """Motor de captura: Playwright + Chromium headless."""
 from __future__ import annotations
 
+import asyncio
 import re
 from dataclasses import dataclass
 from datetime import date
@@ -72,11 +73,11 @@ async def _shoot(browser, url: str, size: tuple[int, int], dest: Path, delay: in
                                     device_scale_factor=1, reduced_motion="reduce")
     page = await ctx.new_page()
     try:
+        resp = await page.goto(url, wait_until="load", timeout=45_000)
         try:
-            resp = await page.goto(url, wait_until="networkidle", timeout=45_000)
+            await page.wait_for_load_state("networkidle", timeout=8_000)
         except PWTimeout:
-            # Páginas con polling o websockets nunca llegan a networkidle
-            resp = await page.goto(url, wait_until="load", timeout=45_000)
+            pass  # polling o websockets: nunca se calma, basta con "load"
         if resp is not None and resp.status >= 400:
             raise RuntimeError(f"HTTP {resp.status}")
 
@@ -103,47 +104,72 @@ async def _shoot(browser, url: str, size: tuple[int, int], dest: Path, delay: in
         await ctx.close()
 
 
-async def snap_project(cfg: Config, project: Project, on: Progress = lambda e: None) -> list[Shot]:
+PARALLEL = 3  # pestañas a la vez; más satura los servidores de desarrollo
+
+
+async def snap_project(cfg: Config, project: Project, on: Progress = lambda e: None,
+                       stop: Callable[[], bool] = lambda: False) -> list[Shot]:
     day = date.today().isoformat()
     jobs = [(r, vp) for r in project.routes for vp in project.viewports]
     if project.run:
         on({"type": "boot", "project": project.name, "detail": project.run})
     with running(project, cfg.out / "_logs") as base:
-        return await _snap_routes(cfg, project, base, day, jobs, on)
+        return await _snap_routes(cfg, project, base, day, jobs, on, stop)
 
 
-async def _snap_routes(cfg, project, base, day, jobs, on) -> list[Shot]:
+async def _snap_routes(cfg, project, base, day, jobs, on, stop) -> list[Shot]:
     shots: list[Shot] = []
+    sem = asyncio.Semaphore(PARALLEL)
+    done = 0
+
+    async def one(browser, route, vp):
+        nonlocal done
+        async with sem:
+            if stop():
+                return
+            url = base + (route if route.startswith("/") else "/" + route)
+            dest = cfg.out / project.name / day / f"{route_slug(route)}@{vp}.{project.format}"
+            on({"type": "start", "project": project.name, "route": route, "viewport": vp})
+            try:
+                await _shoot(browser, url, cfg.viewports[vp], dest, project.delay,
+                             project.hide, project.unfix, project.format)
+                shot = Shot(project.name, route, vp, dest)
+            except Exception as e:  # noqa: BLE001 — se reporta y se sigue
+                shot = Shot(project.name, route, vp, None, str(e).splitlines()[0])
+            shots.append(shot)
+            done += 1
+            on({"type": "done", "project": project.name, "route": route, "viewport": vp,
+                "i": done, "n": len(jobs),
+                "file": shot.file.relative_to(cfg.out).as_posix() if shot.file else None,
+                "error": shot.error})
+
     async with async_playwright() as pw:
         browser = await pw.chromium.launch()
         try:
-            for i, (route, vp) in enumerate(jobs, 1):
-                url = base + (route if route.startswith("/") else "/" + route)
-                dest = cfg.out / project.name / day / f"{route_slug(route)}@{vp}.{project.format}"
-                on({"type": "start", "project": project.name, "route": route,
-                    "viewport": vp, "i": i, "n": len(jobs)})
-                try:
-                    await _shoot(browser, url, cfg.viewports[vp], dest, project.delay,
-                                 project.hide, project.unfix, project.format)
-                    shot = Shot(project.name, route, vp, dest)
-                except Exception as e:  # noqa: BLE001 — se reporta y se sigue
-                    shot = Shot(project.name, route, vp, None, str(e).splitlines()[0])
-                shots.append(shot)
-                on({"type": "done", "project": project.name, "route": route, "viewport": vp,
-                    "i": i, "n": len(jobs),
-                    "file": str(shot.file.relative_to(cfg.out)).replace("\\", "/") if shot.file else None,
-                    "error": shot.error})
+            await asyncio.gather(*(one(browser, r, vp) for r, vp in jobs))
         finally:
             await browser.close()
     return shots
 
 
+def normalize_url(url: str) -> str:
+    url = url.strip()
+    if not re.match(r"^[a-z][a-z0-9+.-]*://", url, re.I):
+        local = re.match(r"^(localhost|127\.|\[::1\]|\d+\.\d+\.\d+\.\d+)", url)
+        url = ("http://" if local else "https://") + url
+    return url
+
+
 async def snap_url(url: str, out: Path, size: tuple[int, int], vp_name: str,
-                   fmt: str = "png", delay: int = 500) -> Path:
+                   fmt: str = "png", delay: int = 500, browser=None) -> Path:
     from urllib.parse import urlparse
+    url = normalize_url(url)
     u = urlparse(url)
     dest = out / "_sueltas" / date.today().isoformat() / \
         f"{route_slug(u.netloc + u.path)}@{vp_name}.{fmt}"
+    if browser is not None:
+        await _shoot(browser, url, size, dest, delay, [], False, fmt)
+        return dest
     async with async_playwright() as pw:
         browser = await pw.chromium.launch()
         try:
@@ -151,3 +177,24 @@ async def snap_url(url: str, out: Path, size: tuple[int, int], vp_name: str,
         finally:
             await browser.close()
     return dest
+
+
+async def snap_urls(url: str, out: Path, vps: dict[str, tuple[int, int]],
+                    on: Progress = lambda e: None) -> None:
+    """Una URL suelta en varios tamaños, en paralelo y con un solo navegador."""
+    async with async_playwright() as pw:
+        browser = await pw.chromium.launch()
+
+        async def one(name, size):
+            on({"type": "start", "project": "_sueltas", "route": url, "viewport": name})
+            try:
+                dest = await snap_url(url, out, size, name, browser=browser)
+                file, err = dest.relative_to(out).as_posix(), None
+            except Exception as e:  # noqa: BLE001
+                file, err = None, str(e).splitlines()[0]
+            on({"type": "done", "project": "_sueltas", "route": url, "viewport": name,
+                "file": file, "error": err})
+        try:
+            await asyncio.gather(*(one(n, s) for n, s in vps.items()))
+        finally:
+            await browser.close()

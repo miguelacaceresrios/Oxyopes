@@ -23,10 +23,17 @@ class State:
         self.cfg_path = cfg_path
         self.lock = threading.Lock()
         self.running = False
+        self.cancel = False
         self.events: list[dict] = []
+        self.total = 0
+        self.done = 0
 
     def push(self, e: dict) -> None:
         with self.lock:
+            if e["type"] == "done":
+                self.done += 1
+            # progreso global de toda la tanda, no por proyecto
+            e = {**e, "gi": self.done, "gn": self.total}
             self.events.append(e)
 
 
@@ -93,7 +100,8 @@ def make_handler(state: State):
                 since = int(dict(q.split("=") for q in urlparse(self.path).query.split("&") if "=" in q).get("since", 0))
                 with state.lock:
                     self._json({"running": state.running, "events": state.events[since:],
-                                "next": len(state.events)})
+                                "next": len(state.events), "done": state.done, "total": state.total,
+                                "cancel": state.cancel})
             elif path.startswith("/shots/"):
                 out = self._cfg().out
                 f = (out / unquote(path[len("/shots/"):])).resolve()
@@ -146,19 +154,47 @@ def make_handler(state: State):
             self.end_headers()
             self.wfile.write(data)
 
+        def _files(self, path: str, body: dict):
+            out = self._cfg().out
+            files = []
+            for rel in body.get("files", []):
+                f = (out / rel).resolve()
+                if not f.is_relative_to(out) or not f.is_file():
+                    return self._json({"error": f"No existe {rel}"}, 400)
+                files.append(f)
+            if not files:
+                return self._json({"error": "Nada seleccionado"}, 400)
+            if path == "/api/reveal":
+                reveal(files[0])
+                return self._json({"ok": True})
+            for f in files:
+                f.unlink()
+                # limpia carpetas de día/proyecto que quedaron vacías
+                for d in (f.parent, f.parent.parent):
+                    if d != out and d.is_relative_to(out) and not any(d.iterdir()):
+                        d.rmdir()
+            self._json({"ok": True, "n": len(files)})
+
         def do_POST(self):
             path = urlparse(self.path).path
             n = int(self.headers.get("Content-Length", 0))
             body = json.loads(self.rfile.read(n) or b"{}")
             if path == "/api/pack":
                 return self._pack(body)
+            if path == "/api/cancel":
+                state.cancel = True
+                return self._json({"ok": True})
+            if path in ("/api/delete", "/api/reveal"):
+                return self._files(path, body)
             if path != "/api/snap":
                 return self.send_error(404)
             with state.lock:
                 if state.running:
                     return self._json({"error": "Ya hay una captura en curso"}, 409)
                 state.running = True
+                state.cancel = False
                 state.events.clear()
+                state.done = state.total = 0
             threading.Thread(target=run_job, args=(state, body), daemon=True).start()
             self._json({"ok": True})
 
@@ -168,22 +204,24 @@ def make_handler(state: State):
 def run_job(state: State, req: dict) -> None:
     try:
         cfg = load(state.cfg_path)
+        wanted = [v for v in req.get("viewports") or [] if v in cfg.viewports]
         if req.get("url"):
-            vp = req.get("viewport", "desktop")
-            state.push({"type": "start", "project": "_sueltas", "route": req["url"],
-                        "viewport": vp, "i": 1, "n": 1})
-            dest = asyncio.run(capture.snap_url(req["url"], cfg.out, cfg.viewports[vp], vp))
-            state.push({"type": "done", "project": "_sueltas", "route": req["url"],
-                        "viewport": vp, "i": 1, "n": 1,
-                        "file": dest.relative_to(cfg.out).as_posix(), "error": None})
+            vps = wanted or [req.get("viewport", "desktop")]
+            state.total = len(vps)
+            asyncio.run(capture.snap_urls(req["url"], cfg.out,
+                                          {v: cfg.viewports[v] for v in vps}, state.push))
         else:
-            names = req.get("projects") or list(cfg.projects)
+            names = [n for n in req.get("projects") or list(cfg.projects) if n in cfg.projects]
             for name in names:
+                if wanted:
+                    cfg.projects[name].viewports = wanted
+            state.total = sum(len(cfg.projects[n].routes) * len(cfg.projects[n].viewports) for n in names)
+            for name in names:
+                if state.cancel:
+                    break
                 p = cfg.projects[name]
-                if req.get("viewports"):
-                    p.viewports = [v for v in req["viewports"] if v in cfg.viewports]
                 try:
-                    asyncio.run(capture.snap_project(cfg, p, state.push))
+                    asyncio.run(capture.snap_project(cfg, p, state.push, lambda: state.cancel))
                 except Exception as e:  # noqa: BLE001 — un proyecto caído no frena a los demás
                     state.push({"type": "fatal", "error": f"{name}: {str(e).splitlines()[0]}"})
     except Exception as e:  # noqa: BLE001
@@ -191,6 +229,18 @@ def run_job(state: State, req: dict) -> None:
     finally:
         with state.lock:
             state.running = False
+
+
+def reveal(f: Path) -> None:
+    """Abre el explorador de archivos con la captura marcada."""
+    import subprocess
+    import sys
+    if sys.platform == "win32":
+        subprocess.Popen(["explorer", "/select,", str(f)])
+    elif sys.platform == "darwin":
+        subprocess.Popen(["open", "-R", str(f)])
+    else:
+        subprocess.Popen(["xdg-open", str(f.parent)])
 
 
 def open_window(url: str) -> None:

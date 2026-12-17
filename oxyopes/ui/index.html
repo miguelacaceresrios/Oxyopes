@@ -97,7 +97,7 @@
   .seg input:checked + span::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
   .seg input:focus-visible + span { outline: 2px solid var(--amber); }
   .url { flex: 1; max-width: 420px; }
-  #go { min-width: 120px; justify-content: center; }
+  #go { min-width: 168px; justify-content: center; }
   .hdr-right { margin-left: auto; display: flex; gap: 4px; }
 
   .progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; display: none; }
@@ -148,13 +148,19 @@
   /* ---------- galería ---------- */
   main { overflow-y: auto; min-height: 0; position: relative; }
   .toolbar {
-    position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: nowrap; align-items: center; gap: 10px;
     padding: 14px 26px; background: color-mix(in srgb, var(--bg) 88%, transparent);
     backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
   }
   .toolbar .field { width: 230px; }
-  #fVp:not(:empty) { padding-left: 10px; border-left: 1px solid var(--line); }
-  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chips { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; min-width: 0; flex-shrink: 1; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; }
+  .field.sel { width: auto !important; padding-right: 4px; }
+  .field.sel select { background: none; border: 0; outline: none; cursor: pointer; padding-right: 4px; max-width: 200px; }
+  .field.sel select option { background: var(--panel); color: var(--ink); }
+  .field.sel.on { border-color: var(--amber); }
+  .toolbar .field { flex: none; }
   .chip {
     height: 28px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--line);
     background: transparent; color: var(--dim); font-size: 12px;
@@ -179,8 +185,8 @@
   .card {
     position: relative; border-radius: var(--r); background: var(--panel); border: 1px solid var(--line);
     overflow: hidden; cursor: zoom-in; transition: transform .18s, box-shadow .18s, border-color .18s;
-    animation: in .3s both;
   }
+  .card.enter { animation: in .3s both; }
   @keyframes in { from { opacity: 0; transform: translateY(6px) } }
   .card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--line2); }
   .thumb {
@@ -204,11 +210,21 @@
   .meta .s { display: flex; gap: 8px; color: var(--faint); font-size: 11.5px; }
   .meta .s span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; color: var(--dim); }
   .card.fresh { border-color: var(--amber); }
-  .card.fresh::before {
-    content: "nueva"; position: absolute; left: 8px; bottom: 74px; z-index: 2; font: 600 10px var(--sans);
-    letter-spacing: .06em; text-transform: uppercase; padding: 3px 7px; border-radius: 4px;
-    background: var(--amber); color: var(--amber-ink);
-  }
+  .tag.new { background: var(--amber); border-color: var(--amber); color: var(--amber-ink); font-weight: 600; }
+  .hover-act .r { display: flex; gap: 4px; }
+  .mini.icon { width: 26px; padding: 0; display: grid; place-items: center; }
+  .mini.icon svg { width: 13px; height: 13px; }
+  .mini.danger:hover { background: var(--red); border-color: var(--red); }
+  .btn.danger:hover { color: var(--red); border-color: var(--red); }
+  body.busy #go { background: transparent; color: var(--amber); }
+  body.busy #go:hover { background: var(--amber-soft); }
+  .confirm { position: fixed; inset: 0; z-index: 40; display: none; place-items: center; background: rgba(0,0,0,.45); }
+  .confirm.open { display: grid; animation: fade .12s; }
+  .confirm > div { background: var(--panel); border: 1px solid var(--line2); border-radius: 14px; padding: 22px 24px 18px; box-shadow: var(--shadow); width: 380px; }
+  .confirm p { margin: 6px 0 18px; color: var(--dim); word-break: break-all; }
+  .confirm b { font-size: 16px; }
+  .confirm .row { display: flex; justify-content: flex-end; gap: 8px; }
+  .btn.red { background: var(--red); border-color: var(--red); color: #fff; font-weight: 600; }
   .hover-act { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 2; display: flex; justify-content: space-between; pointer-events: none; }
   .hover-act > * { pointer-events: auto; }
   .pick, .mini {
@@ -315,6 +331,8 @@
   <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></symbol>
   <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></symbol>
   <symbol id="i-fit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
 </svg>
 
@@ -357,7 +375,7 @@
 <main id="main">
   <div class="toolbar">
     <label class="field"><svg><use href="#i-search"/></svg><input id="q" placeholder="Filtrar capturas  ( / )" spellcheck="false"></label>
-    <div class="chips" id="fProj"></div>
+    <label class="field sel" id="fProjBox"><select id="fProj" title="Filtrar por proyecto"></select></label>
     <div class="chips" id="fVp"></div>
     <div class="sp"></div>
     <span class="count" id="count"></span>
@@ -374,7 +392,9 @@
     <button class="btn" id="vfit" title="Ajustar al ancho / tamaño real (F)"><svg><use href="#i-fit"/></svg><span>Tamaño real</span></button>
     <button class="btn" id="vpick" title="Seleccionar (Espacio)">Seleccionar</button>
     <button class="btn" id="vcopy" title="Copiar (Ctrl+C)"><svg><use href="#i-copy"/></svg>Copiar</button>
-    <a class="btn" id="vlink" target="_blank" title="Abrir original"><svg><use href="#i-ext"/></svg></a>
+    <button class="btn icon" id="vfolder" title="Mostrar en la carpeta"><svg><use href="#i-folder"/></svg></button>
+    <a class="btn icon" id="vlink" target="_blank" title="Abrir original"><svg><use href="#i-ext"/></svg></a>
+    <button class="btn icon danger" id="vdel" title="Borrar (Supr)"><svg><use href="#i-trash"/></svg></button>
     <button class="btn icon" id="vclose" title="Cerrar (Esc)"><svg><use href="#i-x"/></svg></button>
   </div>
   <div class="vstage" id="vstage"><img id="vimg" alt=""></div>
@@ -390,6 +410,7 @@
   <button class="btn" id="aZip">ZIP</button>
   <button class="btn primary" id="aHtml" title="Un solo .html con todo adentro, se abre con doble clic">Página para compartir</button>
   <div class="sp"></div>
+  <button class="btn icon danger" id="aDel" title="Borrar seleccionadas (Supr)"><svg><use href="#i-trash"/></svg></button>
   <button class="btn ghost" id="aClear">Quitar selección <kbd>Esc</kbd></button>
 </div>
 
@@ -405,8 +426,13 @@
     <dt><kbd>F</kbd></dt><dd>Visor: ajustar / tamaño real</dd>
     <dt><kbd>Espacio</kbd></dt><dd>Visor: seleccionar la actual</dd>
     <dt><kbd>Ctrl</kbd> <kbd>C</kbd></dt><dd>Visor: copiar imagen</dd>
+    <dt><kbd>Supr</kbd></dt><dd>Borrar la actual o las seleccionadas</dd>
     <dt><kbd>Esc</kbd></dt><dd>Cerrar / quitar selección</dd>
   </dl>
+</div></div>
+<div class="confirm" id="confirm"><div>
+  <b id="cTitle"></b><p id="cText"></p>
+  <div class="row"><button class="btn" id="cNo">Cancelar</button><button class="btn red" id="cYes">Borrar</button></div>
 </div></div>
 <div class="toasts" id="toasts"></div>
 
@@ -494,7 +520,7 @@ function toggleProj(el) {
 function syncGo() {
   if (document.body.classList.contains("busy")) return;
   const n = state.selected.size, url = $("#url").value.trim();
-  $("#go").textContent = url ? "Capturar URL" : n ? `Capturar ${n}` : "Capturar";
+  $("#go").textContent = url ? "Capturar URL" : n ? `Capturar ${n} proyecto${n === 1 ? "" : "s"}` : "Capturar";
   $("#allProj").textContent = n && n === $$(".proj").length ? "ninguno" : "todos";
 }
 $("#allProj").onclick = () => {
@@ -519,7 +545,7 @@ async function loadGallery() {
 
 function chips(el, values, cur, set, all) {
   el.innerHTML = values.length > 1 ? [`<button class="chip ${cur == null ? "on" : ""}" data-v="">${all}</button>`,
-    ...values.map(v => `<button class="chip ${cur === v ? "on" : ""}" data-v="${esc(v)}">${esc(v)}</button>`)].join("") : "";
+    ...values.map(v => `<button class="chip ${cur === v ? "on" : ""}" data-v="${esc(v)}">${esc(projLabel(v))}</button>`)].join("") : "";
   el.querySelectorAll(".chip").forEach(c => c.onclick = () => { set(c.dataset.v || null); renderFilters(); render(); });
 }
 function renderFilters() {
@@ -527,10 +553,15 @@ function renderFilters() {
   const vps = [...new Set(state.items.map(i => i.vp).filter(Boolean))];
   if (!projs.includes(state.fProj)) state.fProj = null;
   if (!vps.includes(state.fVp)) state.fVp = null;
-  chips($("#fProj"), projs, state.fProj, v => state.fProj = v, "todos los proyectos");
+  $("#fProjBox").style.display = projs.length > 1 ? "" : "none";
+  $("#fProjBox").classList.toggle("on", !!state.fProj);
+  $("#fProj").innerHTML = `<option value="">Todos los proyectos</option>` +
+    projs.map(v => `<option value="${esc(v)}" ${state.fProj === v ? "selected" : ""}>${esc(projLabel(v))} · ${state.items.filter(i => i.project === v).length}</option>`).join("");
+  $("#fProj").onchange = e => { state.fProj = e.target.value || null; renderFilters(); render(); };
   chips($("#fVp"), vps, state.fVp, v => state.fVp = v, "todos los tamaños");
 }
 
+const projLabel = p => p === "_sueltas" ? "URLs sueltas" : p;
 const src = it => `/shots/${encodeURI(it.file)}?t=${it.mtime}`;
 const pretty = r => r === "index" || r === "" ? "inicio" : r.replace(/[-_]+/g, " ");
 
@@ -553,18 +584,24 @@ function render() {
 
   const byDay = new Map();
   state.shown.forEach((it, idx) => { const d = it.day || "—"; if (!byDay.has(d)) byDay.set(d, []); byDay.get(d).push([it, idx]); });
+  const seen = state.seen; state.seen = new Set(state.items.map(i => i.file));
+  const prevScroll = $("#main").scrollTop;
   $("#gallery").innerHTML = [...byDay].map(([day, list]) => `
     <div class="day"><span>${esc(fmtDay(day))}</span><small>${list.length}</small><button class="linkbtn" data-day="${esc(day)}">seleccionar día</button></div>
     <div class="grid">${list.map(([it, idx]) => `
-      <div class="card ${state.fresh.has(it.file) ? "fresh" : ""} ${state.picked.has(it.file) ? "sel" : ""} ${it.vp === "mobile" ? "mob" : ""}"
-           data-file="${esc(it.file)}" data-i="${idx}" data-day="${esc(day)}" style="animation-delay:${Math.min(idx, 20) * 18}ms">
-        <div class="hover-act"><button class="pick" title="Seleccionar (Ctrl+clic)"></button><button class="mini" title="Copiar imagen">copiar</button></div>
+      <div class="card ${state.fresh.has(it.file) ? "fresh" : ""} ${state.picked.has(it.file) ? "sel" : ""} ${it.vp === "mobile" ? "mob" : ""} ${seen && seen.has(it.file) ? "" : "enter"}"
+           data-file="${esc(it.file)}" data-i="${idx}" data-day="${esc(day)}" style="animation-delay:${seen ? 0 : Math.min(idx, 20) * 18}ms">
+        <div class="hover-act"><button class="pick" title="Seleccionar (Ctrl+clic)"></button><span class="r">
+          <button class="mini" data-a="copy" title="Copiar imagen">copiar</button>
+          <button class="mini icon" data-a="folder" title="Mostrar en la carpeta"><svg><use href="#i-folder"/></svg></button>
+          <button class="mini icon danger" data-a="del" title="Borrar"><svg><use href="#i-trash"/></svg></button></span></div>
         <div class="thumb"><img loading="lazy" decoding="async" src="${src(it)}" alt=""><span class="len"></span></div>
         <div class="meta">
-          <div class="t"><b>${esc(pretty(it.route))}</b>${it.vp ? `<span class="tag">${esc(it.vp)}</span>` : ""}</div>
-          <div class="s"><span>${esc(it.project)}</span><span>${fmtTime(it.mtime)}</span><span>${fmtKb(it.kb)}</span></div>
+          <div class="t"><b>${esc(pretty(it.route))}</b>${state.fresh.has(it.file) ? `<span class="tag new">nueva</span>` : ""}${it.vp ? `<span class="tag">${esc(it.vp)}</span>` : ""}</div>
+          <div class="s"><span>${esc(projLabel(it.project))}</span><span>${fmtTime(it.mtime)}</span><span>${fmtKb(it.kb)}</span></div>
         </div>
       </div>`).join("")}</div>`).join("");
+  $("#main").scrollTop = prevScroll;
 
   $$(".thumb img").forEach(img => {
     const done = () => { img.classList.add("ld"); measure(img); };
@@ -592,7 +629,10 @@ function measure(img) {
 
 function onCard(e, c) {
   const f = c.dataset.file, i = +c.dataset.i;
-  if (e.target.closest(".mini")) return copyOne(state.shown[i]);
+  const a = e.target.closest(".mini")?.dataset.a;
+  if (a === "copy") return copyOne(state.shown[i]);
+  if (a === "folder") return reveal(f);
+  if (a === "del") return discard([f]);
   if (e.shiftKey && state.anchor != null) {
     const [a, b] = [Math.min(state.anchor, i), Math.max(state.anchor, i)];
     state.shown.slice(a, b + 1).forEach(it => state.picked.add(it.file));
@@ -682,6 +722,32 @@ $("#aCopy").onclick = () => {
 $("#aSheet").onclick = e => download("sheet", e.currentTarget);
 $("#aHtml").onclick = e => download("html", e.currentTarget);
 $("#aZip").onclick = e => download("zip", e.currentTarget);
+function ask(title, text) {
+  $("#cTitle").textContent = title; $("#cText").textContent = text;
+  $("#confirm").classList.add("open"); $("#cYes").focus();
+  return new Promise(res => {
+    const done = v => { $("#confirm").classList.remove("open"); res(v); };
+    $("#cYes").onclick = () => done(true); $("#cNo").onclick = () => done(false);
+    $("#confirm").onclick = e => { if (e.target.id === "confirm") done(false); };
+    $("#confirm").onkeydown = e => { if (e.key === "Escape") { e.stopPropagation(); done(false); } };
+  });
+}
+async function discard(files) {
+  if (!files.length) return;
+  const one = files.length === 1;
+  if (!await ask(one ? "¿Borrar esta captura?" : `¿Borrar ${files.length} capturas?`,
+    one ? files[0] : "Se eliminan del disco. No se puede deshacer.")) return;
+  try { await api("/api/delete", { files }); } catch (e) { return toast(e.message); }
+  files.forEach(f => state.picked.delete(f));
+  const cur = state.shown[state.current]?.file;
+  await loadGallery();
+  if (cur && files.includes(cur)) {
+    state.shown.length ? openViewer(Math.min(state.current, state.shown.length - 1)) : closeViewer();
+  }
+  toast(one ? "Captura borrada" : `${files.length} capturas borradas`, true);
+}
+const reveal = f => api("/api/reveal", { files: [f] }).catch(e => toast(e.message));
+$("#aDel").onclick = () => discard([...state.picked]);
 $("#aClear").onclick = () => { state.picked.clear(); syncPicks(); };
 
 /* ---------- visor ---------- */
@@ -691,7 +757,7 @@ function openViewer(i) {
   state.current = i;
   const s = src(it);
   $("#vimg").src = s; $("#vlink").href = s;
-  $("#vtitle").textContent = `${it.project} · ${pretty(it.route)}`;
+  $("#vtitle").textContent = `${projLabel(it.project)} · ${pretty(it.route)}`;
   $("#vsub").textContent = [it.vp, fmtDay(it.day || ""), fmtTime(it.mtime), fmtKb(it.kb)].filter(Boolean).join(" · ");
   $("#vpos").textContent = `${i + 1} / ${state.shown.length}`;
   const w = state.viewports[it.vp]?.[0];
@@ -714,6 +780,8 @@ $("#vprev").onclick = () => step(-1);
 $("#vnext").onclick = () => step(1);
 $("#vclose").onclick = closeViewer;
 $("#vstage").onclick = e => { if (e.target.id === "vstage") closeViewer(); };
+$("#vdel").onclick = () => discard([state.shown[state.current].file]);
+$("#vfolder").onclick = () => reveal(state.shown[state.current].file);
 $("#vcopy").onclick = () => copyOne(state.shown[state.current]);
 $("#vpick").onclick = () => togglePick(state.shown[state.current].file);
 $("#vfit").onclick = () => {
@@ -724,6 +792,7 @@ $("#vfit").onclick = () => {
 /* ---------- teclado ---------- */
 document.addEventListener("keydown", e => {
   const typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  if ($("#confirm").classList.contains("open")) return;
   if ($("#helpBox").classList.contains("open")) { $("#helpBox").classList.remove("open"); return e.preventDefault(); }
   if (viewer.classList.contains("open")) {
     if (e.key === "Escape") closeViewer();
@@ -732,11 +801,13 @@ document.addEventListener("keydown", e => {
     else if (e.key === " ") { e.preventDefault(); $("#vpick").click(); }
     else if (e.key.toLowerCase() === "f" && !e.ctrlKey) $("#vfit").click();
     else if ((e.ctrlKey || e.metaKey) && e.key === "c") copyOne(state.shown[state.current]);
+    else if (e.key === "Delete") $("#vdel").click();
     return;
   }
   if (typing) { if (e.key === "Escape") document.activeElement.blur(); return; }
   if (e.key === "/") { e.preventDefault(); $("#q").focus(); }
   else if (e.key === "?") $("#helpBox").classList.add("open");
+  else if (e.key === "Delete" && state.picked.size) discard([...state.picked]);
   else if (e.key === "Escape" && state.picked.size) { state.picked.clear(); syncPicks(); }
   else if ((e.ctrlKey || e.metaKey) && e.key === "a") { e.preventDefault(); state.shown.forEach(i => state.picked.add(i.file)); syncPicks(); }
 });
@@ -767,8 +838,11 @@ async function poll() {
   state.since = j.next;
   let last;
   for (const e of j.events) { log(e); last = e; }
-  if (last && last.n) $(".progress div").style.width = `${(last.i - (last.type === "start" ? 1 : 0)) / last.n * 100}%`;
-  if (j.events.some(e => e.type === "done")) loadGallery();
+  if (j.total) {
+    $(".progress div").style.width = `${Math.max(4, j.done / j.total * 100)}%`;
+    if (!j.cancel) $("#go").textContent = `Cancelar · ${j.done}/${j.total}`;
+  }
+  if (j.events.some(e => e.type === "done")) { clearTimeout(state.gT); state.gT = setTimeout(loadGallery, 350); }
   if (j.running) setTimeout(poll, 600);
   else finish(j.events);
 }
@@ -783,19 +857,23 @@ function finish() {
 }
 
 $("#go").onclick = async () => {
+  if (document.body.classList.contains("busy")) {
+    $("#go").textContent = "Cancelando…"; $("#go").disabled = true;
+    return api("/api/cancel", {}).catch(e => toast(e.message));
+  }
   const url = $("#url").value.trim();
   const viewports = $$("#vps input:checked").map(i => i.value);
   if (!viewports.length) return toast("Elige al menos un tamaño de pantalla");
   if (!url && !state.selected.size) return toast("Elige un proyecto o pega una URL");
 
-  const body = url ? { url, viewport: viewports[0] } : { projects: [...state.selected], viewports };
+  const body = url ? { url, viewports } : { projects: [...state.selected], viewports };
   try { await api("/api/snap", body); } catch (e) { return toast(e.message); }
 
   state.since = 0; state.fresh.clear(); $("#log").innerHTML = "";
   state.fProj = null; state.fVp = null;
   document.body.classList.add("busy");
-  $("#go").disabled = true; $("#go").textContent = "Mirando…";
-  $(".progress div").style.width = "0";
+  $("#go").textContent = "Cancelar";
+  $(".progress div").style.width = "4%";
   poll();
 };
 $("#url").addEventListener("keydown", e => { if (e.key === "Enter") $("#go").click(); });
@@ -805,7 +883,7 @@ window.addEventListener("resize", () => { clearTimeout(window._rz); window._rz =
 loadProjects();
 loadGallery();
 // Si quedó una captura corriendo (p. ej. se recargó la ventana), retomar el progreso
-api("/api/job?since=0").then(j => { if (j.running) { document.body.classList.add("busy"); $("#go").disabled = true; $("#go").textContent = "Mirando…"; poll(); } }).catch(() => {});
+api("/api/job?since=0").then(j => { if (j.running) { document.body.classList.add("busy"); $("#go").textContent = "Cancelar"; poll(); } }).catch(() => {});
 </script>
 </body>
 </html>
