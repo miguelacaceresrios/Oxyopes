@@ -271,17 +271,20 @@ def run_job(state: State, req: dict) -> None:
 
 
 def restart(state: State) -> None:
-    """Se relanza con el código nuevo y deja la ventana abierta: la interfaz recarga sola."""
+    """Marca el relanzamiento y apaga el bucle; serve() relanza desde el hilo principal.
+    (Un hilo daemon no puede hacerlo: muere en cuanto termina el hilo principal.)"""
+    time.sleep(.4)  # que la respuesta llegue antes de cerrar
+    state.relaunch = True
+    state.server.shutdown()
+
+
+def relaunch(state: State, port: int) -> bool:
+    """Arranca Oxyopes de nuevo con el código actualizado, sin abrir otra ventana."""
     import os
     import subprocess
-    time.sleep(.4)  # que la respuesta llegue antes de cerrar
     exe = sys.executable
     if sys.platform == "win32" and not sys.stdout:
         exe = str(Path(exe).with_name("pythonw.exe"))
-    srv = state.server
-    port = srv.server_address[1]
-    srv.shutdown()
-    srv.server_close()
     # CREATE_NO_WINDOW y DETACHED_PROCESS no se pueden combinar: Windows rechaza el arranque
     flags = (subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP) if sys.platform == "win32" else 0
     try:
@@ -289,12 +292,9 @@ def restart(state: State) -> None:
                           "--no-open", "--watch"], cwd=os.getcwd(), creationflags=flags,
                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                          start_new_session=sys.platform != "win32")
+        return True
     except OSError:
-        # No se pudo relanzar: se sigue atendiendo con el código cargado en vez de quedar apagado
-        state.server = srv = ThreadingHTTPServer(("127.0.0.1", port), srv.RequestHandlerClass)
-        threading.Thread(target=srv.serve_forever, daemon=True).start()
-        return
-    os._exit(0)
+        return False
 
 
 def reveal(f: Path) -> None:
@@ -359,7 +359,16 @@ def serve(cfg_path: str, port: int = 4747, open_browser: bool = True, watch: boo
                     srv.shutdown()
                     return
         threading.Thread(target=watchdog, daemon=True).start()
-    try:
-        srv.serve_forever()
-    except KeyboardInterrupt:
-        pass
+    while True:
+        try:
+            srv.serve_forever()
+        except KeyboardInterrupt:
+            return
+        if not getattr(state, "relaunch", False):
+            return
+        srv.server_close()
+        if relaunch(state, port):
+            return
+        # No se pudo relanzar: se sigue atendiendo con el código cargado en vez de quedar apagado
+        state.relaunch = False
+        srv = state.server = ThreadingHTTPServer(("127.0.0.1", port), srv.RequestHandlerClass)
