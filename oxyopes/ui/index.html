@@ -561,6 +561,194 @@
   @keyframes wiggle { 50% { transform: translateY(-5px) rotate(-3deg); } }
   header, aside, main { position: relative; z-index: 1; }
   @media (prefers-reduced-motion: reduce) { #aquarium { display: none; } .btn::after, .chip::after { display: none; } }
+
+  /* ================= visor · cielo de cristal ================= */
+  .viewer {
+    position: fixed; inset: 0; z-index: 20; display: none; overflow: hidden;
+    grid-template-columns: 300px 1fr; grid-template-rows: 1fr auto; gap: 20px 26px; padding: 30px 34px 22px;
+    background:
+      linear-gradient(180deg, #1a7fd6 0%, #3aa6ec 30%, #8fd4f7 58%, #d9f3fd 70%, #6fcde8 71%, #23a3c9 84%, #0f7fa8 100%);
+    backdrop-filter: none; color: #fff; font-family: var(--sans);
+  }
+  .viewer.open { display: grid; animation: vin .28s ease; }
+  @keyframes vin { from { opacity: 0; transform: scale(1.015); } }
+
+  /* escena */
+  .vdecor { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .vdecor .sun {
+    position: absolute; top: -140px; right: -100px; width: 520px; height: 520px; border-radius: 50%;
+    background: radial-gradient(circle, #fff 0 9%, rgba(255,255,255,.85) 14%, rgba(255,250,220,.35) 30%, transparent 62%);
+  }
+  .vdecor .sun::after {
+    content: ""; position: absolute; left: -40%; right: -10%; top: 50%; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.9), transparent); transform: rotate(-24deg);
+  }
+  .cloud { position: absolute; border-radius: 50%; filter: blur(16px); background: radial-gradient(ellipse, rgba(255,255,255,.95), rgba(255,255,255,0) 68%); animation: drift 60s linear infinite alternate; }
+  .c1 { width: 520px; height: 150px; top: 48%; left: 2%; }
+  .c2 { width: 380px; height: 120px; top: 50%; left: 46%; animation-duration: 80s; }
+  .c3 { width: 300px; height: 110px; top: 8%; left: 30%; opacity: .55; animation-duration: 95s; }
+  .c4 { width: 420px; height: 130px; top: 53%; right: -6%; animation-duration: 70s; }
+  @keyframes drift { to { transform: translateX(60px); } }
+  .sea {
+    position: absolute; left: 0; right: 0; top: 70%; bottom: 0;
+    background:
+      repeating-linear-gradient(180deg, rgba(255,255,255,.18) 0 1px, transparent 1px 9px),
+      linear-gradient(180deg, rgba(150,235,250,.7), rgba(20,150,190,.2) 40%, transparent);
+    mask: linear-gradient(180deg, #000, rgba(0,0,0,.6)); -webkit-mask: linear-gradient(180deg, #000, rgba(0,0,0,.6));
+    animation: shimmer 6s ease-in-out infinite alternate;
+  }
+  @keyframes shimmer { to { background-position: 0 6px, 0 0; } }
+  .arc { position: absolute; right: -10%; top: -30%; width: 75vw; height: 75vw; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); box-shadow: 0 0 0 40px rgba(255,255,255,.03); }
+  .orb {
+    position: absolute; border-radius: 50%;
+    background:
+      radial-gradient(circle at 32% 26%, #fff 0 5%, rgba(255,255,255,.55) 9%, transparent 22%),
+      radial-gradient(circle at 70% 78%, rgba(255,255,255,.55), transparent 30%),
+      radial-gradient(circle at 50% 50%, rgba(255,255,255,.04) 55%, rgba(200,245,255,.55) 68%, rgba(255,255,255,.95) 71%, transparent 72%);
+    box-shadow: inset 0 -8px 20px rgba(0,120,200,.25);
+    animation: bob 7s ease-in-out infinite alternate;
+  }
+  .o1 { width: 150px; height: 150px; left: 230px; top: 60%; }
+  .o2 { width: 70px; height: 70px; right: 7%; top: 18%; animation-delay: -2s; }
+  .o3 { width: 38px; height: 38px; left: 42%; top: 6%; animation-delay: -4s; }
+  .o4 { width: 110px; height: 110px; right: 3%; bottom: 14%; animation-delay: -1s; }
+  .o5 { width: 26px; height: 26px; left: 24%; top: 30%; animation-delay: -3s; }
+  @keyframes bob { to { transform: translateY(-16px) translateX(6px); } }
+  .pixels {
+    position: absolute; right: 18px; top: 22%; width: 90px; height: 50%; opacity: .7;
+    background:
+      linear-gradient(rgba(255,255,255,.9), rgba(255,255,255,.9)) 0 0 / 8px 8px,
+      linear-gradient(rgba(180,240,255,.8), rgba(180,240,255,.8)) 30px 20px / 8px 8px,
+      linear-gradient(rgba(255,255,255,.7), rgba(255,255,255,.7)) 60px 50px / 6px 6px,
+      linear-gradient(rgba(255,255,255,.6), rgba(255,255,255,.6)) 10px 90px / 10px 10px,
+      linear-gradient(rgba(200,250,255,.8), rgba(200,250,255,.8)) 44px 130px / 8px 8px,
+      linear-gradient(rgba(255,255,255,.5), rgba(255,255,255,.5)) 74px 170px / 6px 6px,
+      linear-gradient(rgba(255,255,255,.75), rgba(255,255,255,.75)) 20px 210px / 8px 8px,
+      linear-gradient(rgba(255,255,255,.45), rgba(255,255,255,.45)) 56px 250px / 10px 10px;
+    background-repeat: no-repeat;
+    mask: linear-gradient(180deg, #000, transparent); -webkit-mask: linear-gradient(180deg, #000, transparent);
+  }
+  .leaf { position: absolute; filter: drop-shadow(0 6px 10px rgba(0,60,30,.35)); }
+  .l1 { width: 190px; left: -30px; bottom: 40px; transform: rotate(-12deg); animation: sway 5s ease-in-out infinite alternate; transform-origin: 0 100%; }
+  .l2 { width: 120px; left: 110px; bottom: -10px; transform: rotate(18deg) scaleX(-1); animation: sway 6s ease-in-out -2s infinite alternate; transform-origin: 0 100%; }
+  @keyframes sway { to { rotate: 5deg; } }
+  .fly { position: absolute; width: 58px; left: 58%; top: 9%; animation: flypath 18s ease-in-out infinite alternate; filter: drop-shadow(0 6px 8px rgba(0,50,100,.3)); }
+  .fly .w { transform-box: fill-box; animation: flap .35s ease-in-out infinite alternate; }
+  .fly .wl { transform-origin: 100% 50%; } .fly .wr { transform-origin: 0 50%; }
+  @keyframes flap { to { transform: scaleX(.35); } }
+  @keyframes flypath { 0% { transform: translate(0,0) rotate(-6deg); } 50% { transform: translate(-160px, 40px) rotate(8deg); } 100% { transform: translate(-40px, 90px) rotate(-4deg); } }
+
+  /* vidrio esmerilado claro, canto blanco nítido */
+  .vfolder, .vwin, .vplayer, .vload, .vstrip, .vacts button, .vacts a {
+    background: linear-gradient(160deg, rgba(255,255,255,.62), rgba(225,245,255,.32) 45%, rgba(200,235,255,.26));
+    border: 1.5px solid rgba(255,255,255,.9);
+    backdrop-filter: blur(14px) saturate(1.5); -webkit-backdrop-filter: blur(14px) saturate(1.5);
+    box-shadow: inset 0 1px 0 #fff, inset 0 0 18px rgba(255,255,255,.35), 0 14px 34px rgba(0,60,120,.22);
+  }
+
+  /* columna izquierda */
+  .vside { position: relative; z-index: 2; display: flex; flex-direction: column; min-height: 0; grid-row: 1 / 2;
+    background: none; border: 0; box-shadow: none; margin: 0; border-radius: 0; backdrop-filter: none; -webkit-backdrop-filter: none; overflow: visible; }
+  .vside::before, .vside::after { display: none; }
+  .vfolder { margin-top: 24px; }
+  .l1 { width: 150px; left: -46px; bottom: 120px; }
+  .l2 { left: -20px; bottom: -24px; width: 100px; }
+  .vhead {
+    font: 300 44px/1.02 var(--sans); letter-spacing: -.01em; text-transform: lowercase; color: #fff;
+    text-shadow: 0 2px 14px rgba(0,70,140,.35); word-break: break-word; margin-bottom: 10px;
+  }
+  .vtag { font: 400 14px var(--sans); color: rgba(255,255,255,.95); letter-spacing: .02em; text-shadow: 0 1px 6px rgba(0,60,120,.4); }
+  .vdots { display: flex; gap: 8px; margin: 14px 0 22px; }
+  .vdots i { width: 11px; height: 11px; border-radius: 50%; box-shadow: inset 0 1px 1px rgba(255,255,255,.9), 0 0 8px rgba(255,255,255,.6); }
+  .vdots i:nth-child(1) { background: #3b9cf0; } .vdots i:nth-child(2) { background: #7ed957; } .vdots i:nth-child(3) { background: #e8f7ff; }
+
+  .vfolder { position: relative; border-radius: 6px 18px 18px 18px; padding: 16px 18px 14px; margin-top: 14px; color: #0b3a62; }
+  .vfolder-tab {
+    position: absolute; top: -15px; left: -1.5px; width: 110px; height: 16px; border-radius: 10px 14px 0 0;
+    background: linear-gradient(180deg, rgba(255,255,255,.8), rgba(240,250,255,.6)); border: 1.5px solid rgba(255,255,255,.9); border-bottom: 0;
+  }
+  .vfolder h4 { font: 400 15px var(--sans); margin-bottom: 8px; color: #0b3a62; }
+  .vfolder ul { list-style: none; padding: 0; display: grid; gap: 5px; font-size: 13px; }
+  .vfolder li { display: flex; gap: 9px; align-items: baseline; }
+  .vfolder li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid #2a86c8; flex: none; transform: translateY(-1px); }
+  .vfolder li b { font-weight: 400; color: #4b7da3; min-width: 62px; }
+  .vfolder li span { word-break: break-all; }
+
+  .vacts { display: grid; gap: 9px; margin-top: 22px; }
+  .vacts button, .vacts a {
+    display: flex; align-items: center; gap: 12px; padding: 5px 16px 5px 5px; border-radius: 999px;
+    color: #fff; text-decoration: none; font: 400 14px var(--sans); text-align: left; cursor: pointer;
+    background: rgba(255,255,255,.14); text-shadow: 0 1px 4px rgba(0,60,120,.5);
+    transition: background .2s, transform .2s, box-shadow .2s;
+  }
+  .vacts button:hover, .vacts a:hover { background: rgba(255,255,255,.32); transform: translateX(4px); box-shadow: inset 0 1px 0 #fff, 0 0 20px rgba(255,255,255,.55); }
+  .vacts i {
+    width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none;
+    border: 1.5px solid rgba(255,255,255,.95); background: radial-gradient(circle at 35% 28%, rgba(255,255,255,.75), rgba(255,255,255,.1) 60%);
+  }
+  .vacts svg { width: 16px; height: 16px; color: #fff; filter: drop-shadow(0 1px 2px rgba(0,60,120,.5)); }
+  #vpick.on i { background: radial-gradient(circle at 35% 28%, #eaffd5, #7ed957 55%, #3fa52a); border-color: #eaffd5; box-shadow: 0 0 12px rgba(140,230,100,.9); }
+  .vacts .bad:hover i { background: radial-gradient(circle at 35% 28%, #ffe1d9, #ff8a70 55%, #e0472d); }
+  .viewer.actual #vfit i { background: radial-gradient(circle at 35% 28%, #fff, #8fdcff 55%, #2aa0e6); }
+
+  /* ventana de vidrio con la captura */
+  .vwin { position: relative; z-index: 2; border-radius: 22px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; grid-row: 1 / 2; }
+  .vwin-bar {
+    display: flex; align-items: center; gap: 10px; padding: 9px 12px 9px 18px; color: #0b3a62; font-size: 12.5px;
+    background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.35)); border-bottom: 1px solid rgba(255,255,255,.85);
+  }
+  .vwin-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 12px; color: #2c628d; }
+  .vwin-ctl { display: flex; gap: 6px; align-items: center; }
+  .vwin-ctl b, .vwin-ctl button {
+    width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(255,255,255,.95); display: grid; place-items: center; padding: 0;
+    background: linear-gradient(180deg, #fff, #d9eefa); box-shadow: 0 1px 3px rgba(0,60,120,.2);
+  }
+  .vwin-ctl button { background: linear-gradient(180deg, #ffd7cc, #f07055 55%, #d84a2f); color: #fff; }
+  .vwin-ctl button svg { width: 12px; height: 12px; }
+  .vwin-ctl button:hover { filter: brightness(1.1); box-shadow: 0 0 10px rgba(255,120,90,.8); }
+  .vstage { flex: 1; overflow: auto; cursor: zoom-out; padding: 22px 0 30px; }
+  .vstage img {
+    display: block; margin: 0 auto; border-radius: 10px; cursor: default;
+    max-width: min(var(--vw, 1440px), calc(100% - 48px));
+    box-shadow: 0 0 0 1.5px rgba(255,255,255,.95), 0 18px 40px rgba(0,50,110,.3);
+  }
+  .viewer.actual .vstage img { max-width: none; }
+
+  /* dock: reproductor, barra de carga y tira */
+  .vdock { position: relative; z-index: 2; grid-column: 1 / -1; display: flex; align-items: center; gap: 18px; }
+  .vplayer { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 999px; }
+  .vround {
+    width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; padding: 0; color: #fff;
+    border: 1.5px solid rgba(255,255,255,.95);
+    background: radial-gradient(circle at 35% 25%, rgba(255,255,255,.9), rgba(140,210,250,.5) 45%, rgba(30,130,210,.55) 100%);
+    box-shadow: inset 0 -4px 8px rgba(0,80,160,.25), 0 4px 12px rgba(0,60,120,.25);
+    transition: transform .15s, box-shadow .2s;
+  }
+  .vround svg { width: 18px; height: 18px; filter: drop-shadow(0 1px 2px rgba(0,50,110,.6)); }
+  .vround:hover { transform: scale(1.08); box-shadow: inset 0 -4px 8px rgba(0,80,160,.25), 0 0 20px rgba(255,255,255,.8); }
+  .vround:disabled { opacity: .35; transform: none; cursor: default; }
+  .vorb {
+    width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; color: #0b3a62; font: 600 12px var(--sans);
+    border: 1.5px solid #fff; background: radial-gradient(circle at 35% 25%, #fff, #e9f8ff 50%, #bfe6fb);
+    box-shadow: inset 0 -5px 10px rgba(0,100,180,.2), 0 0 18px rgba(255,255,255,.7);
+  }
+  .vload { padding: 9px 16px 11px; border-radius: 16px; color: #0b3a62; min-width: 230px; }
+  .vload small { display: block; font-size: 12px; margin-bottom: 6px; color: #2c628d; }
+  .vsegs { display: flex; gap: 3px; }
+  .vsegs i { flex: 1; height: 11px; border-radius: 2px; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.9); }
+  .vsegs i.on { background: linear-gradient(180deg, #d6ffb8, #6fd23a 50%, #3fa52a); border-color: #c6f7a0; box-shadow: 0 0 6px rgba(110,210,60,.6); }
+  .vstrip { flex: 1; min-width: 0; display: flex; gap: 8px; padding: 8px; border-radius: 18px; overflow-x: auto; scrollbar-width: none; }
+  .vstrip::-webkit-scrollbar { display: none; }
+  .vstrip button {
+    flex: none; width: 64px; height: 46px; border-radius: 9px; padding: 0; overflow: hidden; opacity: .75;
+    border: 1.5px solid rgba(255,255,255,.85); background: rgba(255,255,255,.4); transition: opacity .15s, transform .15s, box-shadow .2s;
+  }
+  .vstrip button img { width: 100%; display: block; }
+  .vstrip button:hover { opacity: 1; transform: translateY(-3px); }
+  .vstrip button.on { opacity: 1; border-color: #fff; box-shadow: 0 0 0 2px #7ed957, 0 0 14px rgba(140,230,100,.8); }
+
+  @media (max-width: 1000px) { .viewer { grid-template-columns: 1fr; } .vside { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .vdecor * { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -632,20 +820,61 @@
 </main>
 
 <div class="viewer" id="viewer">
-  <div class="vbar">
-    <div class="title"><b id="vtitle"></b><small id="vsub"></small></div>
-    <span class="pos" id="vpos"></span>
-    <button class="btn" id="vfit" title="Ajustar al ancho / tamaño real (F)"><svg><use href="#i-fit"/></svg><span>Tamaño real</span></button>
-    <button class="btn" id="vpick" title="Seleccionar (Espacio)">Seleccionar</button>
-    <button class="btn" id="vcopy" title="Copiar (Ctrl+C)"><svg><use href="#i-copy"/></svg>Copiar</button>
-    <button class="btn icon" id="vfolder" title="Mostrar en la carpeta"><svg><use href="#i-folder"/></svg></button>
-    <a class="btn icon" id="vlink" target="_blank" title="Abrir original"><svg><use href="#i-ext"/></svg></a>
-    <button class="btn icon danger" id="vdel" title="Borrar (Supr)"><svg><use href="#i-trash"/></svg></button>
-    <button class="btn icon" id="vclose" title="Cerrar (Esc)"><svg><use href="#i-x"/></svg></button>
+  <div class="vdecor" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="cloud c4"></div>
+    <div class="sea"></div>
+    <div class="arc"></div>
+    <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="orb o4"></div><div class="orb o5"></div>
+    <div class="pixels"></div>
+    <svg class="leaf l1" viewBox="0 0 120 80"><defs><linearGradient id="lf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8f27c"/><stop offset=".55" stop-color="#4fbf2c"/><stop offset="1" stop-color="#1f7f18"/></linearGradient></defs>
+      <path d="M6 74 C20 20 70 2 116 6 C104 52 62 82 6 74 Z" fill="url(#lf)"/><path d="M6 74 C40 50 70 30 112 9" stroke="#e9ffd0" stroke-width="2" fill="none" opacity=".75"/>
+      <ellipse cx="62" cy="40" rx="5" ry="3.5" fill="#fff" opacity=".85"/><ellipse cx="84" cy="26" rx="3" ry="2" fill="#fff" opacity=".8"/><path d="M30 10 C50 4 70 2 100 6" stroke="#fff" stroke-width="3" opacity=".35" fill="none"/></svg>
+    <svg class="leaf l2" viewBox="0 0 120 80"><path d="M6 74 C20 20 70 2 116 6 C104 52 62 82 6 74 Z" fill="url(#lf)"/><path d="M6 74 C40 50 70 30 112 9" stroke="#e9ffd0" stroke-width="2" fill="none" opacity=".75"/><ellipse cx="50" cy="48" rx="4" ry="3" fill="#fff" opacity=".85"/></svg>
+    <svg class="fly" viewBox="0 0 80 60"><defs><linearGradient id="bw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9f6ff"/><stop offset=".5" stop-color="#3fb6f0"/><stop offset="1" stop-color="#0c5fb0"/></linearGradient></defs>
+      <g class="w wl"><path d="M38 30 C24 4 4 6 6 22 C8 34 26 34 38 30 Z" fill="url(#bw)" stroke="#06325e" stroke-width="1.5"/><path d="M38 32 C26 38 14 50 22 54 C30 58 36 44 38 32 Z" fill="url(#bw)" stroke="#06325e" stroke-width="1.5"/></g>
+      <g class="w wr"><path d="M42 30 C56 4 76 6 74 22 C72 34 54 34 42 30 Z" fill="url(#bw)" stroke="#06325e" stroke-width="1.5"/><path d="M42 32 C54 38 66 50 58 54 C50 58 44 44 42 32 Z" fill="url(#bw)" stroke="#06325e" stroke-width="1.5"/></g>
+      <rect x="38.5" y="20" width="3" height="26" rx="1.5" fill="#06325e"/></svg>
   </div>
-  <div class="vstage" id="vstage"><img id="vimg" alt=""></div>
-  <button class="nav prev" id="vprev" title="Anterior (←)"><svg><use href="#i-l"/></svg></button>
-  <button class="nav next" id="vnext" title="Siguiente (→)"><svg><use href="#i-r"/></svg></button>
+
+  <aside class="vside">
+    <h1 class="vhead" id="vtitle"></h1>
+    <p class="vtag" id="vsub"></p>
+    <div class="vdots"><i></i><i></i><i></i></div>
+
+    <div class="vfolder">
+      <div class="vfolder-tab"></div>
+      <h4>esta captura</h4>
+      <ul id="vinfo"></ul>
+    </div>
+
+    <nav class="vacts">
+      <button id="vcopy" title="Copiar (Ctrl+C)"><i><svg><use href="#i-copy"/></svg></i><span>copiar</span></button>
+      <button id="vpick" title="Seleccionar (Espacio)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></i><span>seleccionar</span></button>
+      <button id="vfit" title="Ajustar / tamaño real (F)"><i><svg><use href="#i-fit"/></svg></i><span>tamaño real</span></button>
+      <button id="vfolder" title="Mostrar en la carpeta"><i><svg><use href="#i-folder"/></svg></i><span>carpeta</span></button>
+      <a id="vlink" target="_blank" title="Abrir original"><i><svg><use href="#i-ext"/></svg></i><span>abrir original</span></a>
+      <button id="vdel" class="bad" title="Borrar (Supr)"><i><svg><use href="#i-trash"/></svg></i><span>borrar</span></button>
+    </nav>
+  </aside>
+
+  <section class="vwin">
+    <div class="vwin-bar">
+      <span class="vwin-title" id="vfile"></span>
+      <span class="vwin-ctl"><b></b><b></b><button id="vclose" title="Cerrar (Esc)"><svg><use href="#i-x"/></svg></button></span>
+    </div>
+    <div class="vstage" id="vstage"><img id="vimg" alt=""></div>
+  </section>
+
+  <footer class="vdock">
+    <div class="vplayer">
+      <button class="vround" id="vprev" title="Anterior (←)"><svg><use href="#i-l"/></svg></button>
+      <div class="vorb"><span id="vpos"></span></div>
+      <button class="vround" id="vnext" title="Siguiente (→)"><svg><use href="#i-r"/></svg></button>
+    </div>
+    <div class="vload"><small id="vloadtxt">recorriendo capturas…</small><div class="vsegs" id="vsegs"></div></div>
+    <div class="vstrip" id="vstrip"></div>
+  </footer>
 </div>
 
 <div class="actions" id="actions">
@@ -1004,21 +1233,39 @@ function openViewer(i) {
   state.current = i;
   const s = src(it);
   $("#vimg").src = s; $("#vlink").href = s;
-  $("#vtitle").textContent = `${projLabel(it.project)} · ${pretty(it.route)}`;
-  $("#vsub").textContent = [it.vp, fmtDay(it.day || ""), fmtTime(it.mtime), fmtKb(it.kb)].filter(Boolean).join(" · ");
-  $("#vpos").textContent = `${i + 1} / ${state.shown.length}`;
-  const w = state.viewports[it.vp]?.[0];
+  $("#vtitle").textContent = pretty(it.route);
+  $("#vsub").textContent = `${projLabel(it.project)}. ${it.vp || "captura"}. ${fmtDay(it.day || "").toLowerCase()}.`;
+  $("#vfile").textContent = it.file;
+  const n = state.shown.length;
+  $("#vpos").textContent = `${i + 1}/${n}`;
+  const w = state.viewports[it.vp]?.[0], vph = state.viewports[it.vp]?.[1];
   $("#vimg").style.setProperty("--vw", (w || 1440) + "px");
-  $("#vprev").style.visibility = i > 0 ? "" : "hidden";
-  $("#vnext").style.visibility = i < state.shown.length - 1 ? "" : "hidden";
+  $("#vprev").disabled = i === 0;
+  $("#vnext").disabled = i === n - 1;
+  const row = (k, v) => `<li><b>${k}</b><span>${esc(v)}</span></li>`;
+  $("#vinfo").innerHTML = row("proyecto", projLabel(it.project)) + row("ruta", it.route === "index" ? "/" : "/" + it.route) +
+    (it.vp ? row("pantalla", `${it.vp}${w ? ` · ${w}×${vph}` : ""}`) : "") +
+    row("hora", `${fmtDay(it.day || "")} · ${fmtTime(it.mtime)}`) + row("peso", fmtKb(it.kb)) +
+    `<li id="vdim"><b>imagen</b><span>…</span></li>`;
+  $("#vimg").onload = () => {
+    const im = $("#vimg"), sc = vph ? im.naturalHeight / vph : 0;
+    const d = $("#vdim span"); if (d) d.textContent = `${im.naturalWidth}×${im.naturalHeight}` + (sc > 1.1 ? ` · ${sc.toFixed(1)} pantallas` : "");
+  };
+  const SEG = 14, lit = Math.max(1, Math.round((i + 1) / n * SEG));
+  $("#vsegs").innerHTML = Array.from({ length: SEG }, (_, k) => `<i class="${k < lit ? "on" : ""}"></i>`).join("");
+  $("#vloadtxt").textContent = i === n - 1 ? "fin del recorrido ✓" : "recorriendo capturas…";
+  const a = Math.max(0, Math.min(i - 6, n - 13)), strip = state.shown.slice(a, a + 13);
+  $("#vstrip").innerHTML = strip.map((x, k) => `<button class="${a + k === i ? "on" : ""}" data-i="${a + k}" title="${esc(x.project + " / " + pretty(x.route))}"><img src="${src(x)}" alt="" loading="lazy"></button>`).join("");
+  $$("#vstrip button").forEach(b => b.onclick = () => openViewer(+b.dataset.i));
+  $("#vstrip button.on")?.scrollIntoView({ inline: "center", block: "nearest" });
   viewer.classList.add("open"); $("#vstage").scrollTop = 0;
   syncViewerPick();
 }
 function syncViewerPick() {
   const it = state.shown[state.current]; if (!it) return;
   const on = state.picked.has(it.file);
-  $("#vpick").textContent = on ? "✓ Seleccionada" : "Seleccionar";
-  $("#vpick").classList.toggle("primary", on);
+  $("#vpick span").textContent = on ? "seleccionada" : "seleccionar";
+  $("#vpick").classList.toggle("on", on);
 }
 function closeViewer() { viewer.classList.remove("open"); state.current = -1; }
 const step = d => openViewer(Math.max(0, Math.min(state.shown.length - 1, state.current + d)));
@@ -1027,13 +1274,14 @@ $("#vprev").onclick = () => step(-1);
 $("#vnext").onclick = () => step(1);
 $("#vclose").onclick = closeViewer;
 $("#vstage").onclick = e => { if (e.target.id === "vstage") closeViewer(); };
+viewer.addEventListener("click", e => { if (e.target === viewer) closeViewer(); });
 $("#vdel").onclick = () => discard([state.shown[state.current].file]);
 $("#vfolder").onclick = () => reveal(state.shown[state.current].file);
 $("#vcopy").onclick = () => copyOne(state.shown[state.current]);
 $("#vpick").onclick = () => togglePick(state.shown[state.current].file);
 $("#vfit").onclick = () => {
   viewer.classList.toggle("actual");
-  $("#vfit span").textContent = viewer.classList.contains("actual") ? "Ajustar" : "Tamaño real";
+  $("#vfit span").textContent = viewer.classList.contains("actual") ? "ajustar al ancho" : "tamaño real";
 };
 
 /* ---------- teclado ---------- */
