@@ -1,0 +1,87 @@
+# Oxyopes — proyectos a capturar.
+# Cada proyecto usa UNO de estos modos:
+#   base = "https://..."           sitio publicado
+#   dir  = "../carpeta"            HTML estático: se sirve solo mientras captura
+#   run  = "comando" + port + cwd  lo levanta (npm, go run...), captura y lo apaga
+# Si el puerto ya responde (porque lo tienes abierto), lo usa sin levantar nada.
+# Las rutas relativas son relativas a este archivo.
+
+[defaults]
+out = "capturas"
+viewports = ["desktop", "mobile"]
+format = "png"
+delay = 600
+ready_timeout = 180      # go run compila la primera vez; dale margen
+
+[viewports]
+desktop = [1440, 900]
+tablet  = [834, 1112]
+mobile  = [390, 844]
+
+# ---------- Go ----------
+
+[projects.arca]
+run = "go run ./cmd/arca -sin-ventana -dir 127.0.0.1:47790"
+cwd = "../arca/arca"
+port = 47790
+viewports = ["desktop"]
+
+[projects.atta]
+run = "go run ./cmd/atta -sin-ventana -demo ferreteria -dir 127.0.0.1:47800"
+cwd = "../arca/atta"
+port = 47800
+viewports = ["desktop"]
+
+[projects.remo]
+run = "go run ./cmd/remo"
+cwd = "../remo"
+port = 8787
+viewports = ["desktop"]
+
+# ---------- Vite ----------
+
+[projects.lunaris]
+run = "npm run dev -- --port 5181 --strictPort --host 127.0.0.1"
+cwd = "../lunaris-main/lunaris-main/web"
+port = 5181
+
+[projects.viper]
+run = "npm run dev -- --port 5182 --strictPort --host 127.0.0.1"
+cwd = "../viper"
+port = 5182
+viewports = ["desktop"]
+
+[projects.trae]
+run = "npm run dev -- --port 5183 --strictPort --host 127.0.0.1"
+cwd = "../trae"
+port = 5183
+
+[projects.pierrot]
+run = "npm run dev -- --port 5184 --strictPort --host 127.0.0.1"
+cwd = "../pierrot web"
+port = 5184
+
+# ---------- Estáticos ----------
+
+[projects.grus]
+dir = "../grus/apps/web"
+
+[projects.columba]
+dir = "../columba"
+
+[projects.cicada-web]
+dir = "../cicada web"
+
+[projects.nymphaea]
+dir = "../nymphaea"
+viewports = ["desktop"]
+
+# ---------- Publicados ----------
+
+# [projects.champion]
+# base = "https://TU-DOMINIO"
+# routes = ["/"]
+
+# Isometrical vive fuera del Escritorio (C:\Users\macac\...):
+# [projects.isometrical-digital]
+# dir = "C:/Users/macac/Isometrical-digital-solutions-web"

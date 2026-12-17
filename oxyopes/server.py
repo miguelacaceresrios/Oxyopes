@@ -1,0 +1,235 @@
+"""Servidor local de la interfaz. Solo escucha en 127.0.0.1."""
+from __future__ import annotations
+
+import asyncio
+import json
+import mimetypes
+import threading
+import webbrowser
+from datetime import datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import unquote, urlparse
+
+from . import capture, pack
+from .config import ConfigError, load
+
+UI = Path(__file__).parent / "ui" / "index.html"
+mimetypes.add_type("image/webp", ".webp")
+
+
+class State:
+    def __init__(self, cfg_path: str):
+        self.cfg_path = cfg_path
+        self.lock = threading.Lock()
+        self.running = False
+        self.events: list[dict] = []
+
+    def push(self, e: dict) -> None:
+        with self.lock:
+            self.events.append(e)
+
+
+def gallery(out: Path) -> list[dict]:
+    items = []
+    if not out.exists():
+        return items
+    for f in out.rglob("*"):
+        if f.suffix.lower() in (".png", ".webp") and f.is_file():
+            rel = f.relative_to(out).as_posix()
+            parts = rel.split("/")
+            route, _, vp = f.stem.rpartition("@")
+            items.append({"file": rel, "project": parts[0],
+                          "route": route or f.stem, "vp": vp if route else "",
+                          "day": parts[1] if len(parts) > 2 else "",
+                          "name": f.stem, "mtime": f.stat().st_mtime,
+                          "kb": round(f.stat().st_size / 1024)})
+    items.sort(key=lambda x: x["mtime"], reverse=True)
+    return items
+
+
+def make_handler(state: State):
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a):  # silencio
+            pass
+
+        def _json(self, obj, code=200):
+            body = json.dumps(obj).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _cfg(self):
+            return load(state.cfg_path)
+
+        def do_GET(self):
+            path = urlparse(self.path).path
+            if path == "/":
+                body = UI.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(body)
+            elif path == "/icon.png":
+                self.send_response(200)
+                self.send_header("Content-Type", "image/png")
+                self.end_headers()
+                self.wfile.write((UI.parent / "icon.png").read_bytes())
+            elif path == "/api/projects":
+                try:
+                    cfg = self._cfg()
+                except ConfigError as e:
+                    return self._json({"error": str(e)}, 400)
+                self._json({"viewports": {k: list(v) for k, v in cfg.viewports.items()},
+                            "projects": [{"name": p.name, "base": p.source, "routes": p.routes,
+                                          "mode": "run" if p.run else "dir" if p.dir else "url",
+                                          "viewports": p.viewports}
+                                         for p in cfg.projects.values()]})
+            elif path == "/api/gallery":
+                self._json(gallery(self._cfg().out))
+            elif path == "/api/job":
+                since = int(dict(q.split("=") for q in urlparse(self.path).query.split("&") if "=" in q).get("since", 0))
+                with state.lock:
+                    self._json({"running": state.running, "events": state.events[since:],
+                                "next": len(state.events)})
+            elif path.startswith("/shots/"):
+                out = self._cfg().out
+                f = (out / unquote(path[len("/shots/"):])).resolve()
+                if not f.is_relative_to(out) or not f.is_file():
+                    self.send_error(404)
+                    return
+                self.send_response(200)
+                data = f.read_bytes()
+                self.send_header("Content-Type", mimetypes.guess_type(f.name)[0] or "image/png")
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "max-age=31536000, immutable")  # la URL lleva ?t=mtime
+                self.end_headers()
+                self.wfile.write(data)
+                return
+            else:
+                self.send_error(404)
+
+        def _pack(self, body: dict):
+            out = self._cfg().out
+            files = []
+            for rel in body.get("files", []):
+                f = (out / rel).resolve()
+                if not f.is_relative_to(out) or not f.is_file():
+                    return self._json({"error": f"No existe {rel}"}, 400)
+                files.append(f)
+            if not files:
+                return self._json({"error": "No hay capturas seleccionadas"}, 400)
+            if len(files) > 60:
+                return self._json({"error": "Máximo 60 capturas por paquete"}, 400)
+
+            labels = [f.relative_to(out).parts[0] + " / " + f.stem for f in files]
+            names = [f.relative_to(out).as_posix() for f in files]
+            title = body.get("title") or "Capturas"
+            stamp = datetime.now().strftime("%Y%m%d-%H%M")
+            slug = "".join(c if c.isalnum() or c in "-_" else "-" for c in title).strip("-") or "capturas"
+            kind = body.get("kind")
+            if kind == "sheet":
+                data, ctype, fname = pack.contact_sheet(files, labels), "image/png", f"{slug}-{stamp}.png"
+            elif kind == "zip":
+                data, ctype, fname = pack.zip_pack(files, names), "application/zip", f"{slug}-{stamp}.zip"
+            elif kind == "html":
+                data, ctype, fname = pack.html_pack(files, labels, title), "text/html; charset=utf-8", f"{slug}-{stamp}.html"
+            else:
+                return self._json({"error": "kind debe ser sheet, zip o html"}, 400)
+
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Content-Disposition", f'attachment; filename="{fname}"')
+            self.end_headers()
+            self.wfile.write(data)
+
+        def do_POST(self):
+            path = urlparse(self.path).path
+            n = int(self.headers.get("Content-Length", 0))
+            body = json.loads(self.rfile.read(n) or b"{}")
+            if path == "/api/pack":
+                return self._pack(body)
+            if path != "/api/snap":
+                return self.send_error(404)
+            with state.lock:
+                if state.running:
+                    return self._json({"error": "Ya hay una captura en curso"}, 409)
+                state.running = True
+                state.events.clear()
+            threading.Thread(target=run_job, args=(state, body), daemon=True).start()
+            self._json({"ok": True})
+
+    return H
+
+
+def run_job(state: State, req: dict) -> None:
+    try:
+        cfg = load(state.cfg_path)
+        if req.get("url"):
+            vp = req.get("viewport", "desktop")
+            state.push({"type": "start", "project": "_sueltas", "route": req["url"],
+                        "viewport": vp, "i": 1, "n": 1})
+            dest = asyncio.run(capture.snap_url(req["url"], cfg.out, cfg.viewports[vp], vp))
+            state.push({"type": "done", "project": "_sueltas", "route": req["url"],
+                        "viewport": vp, "i": 1, "n": 1,
+                        "file": dest.relative_to(cfg.out).as_posix(), "error": None})
+        else:
+            names = req.get("projects") or list(cfg.projects)
+            for name in names:
+                p = cfg.projects[name]
+                if req.get("viewports"):
+                    p.viewports = [v for v in req["viewports"] if v in cfg.viewports]
+                try:
+                    asyncio.run(capture.snap_project(cfg, p, state.push))
+                except Exception as e:  # noqa: BLE001 — un proyecto caído no frena a los demás
+                    state.push({"type": "fatal", "error": f"{name}: {str(e).splitlines()[0]}"})
+    except Exception as e:  # noqa: BLE001
+        state.push({"type": "fatal", "error": str(e).splitlines()[0]})
+    finally:
+        with state.lock:
+            state.running = False
+
+
+def open_window(url: str) -> None:
+    """En Windows abre Edge o Chrome en modo app (ventana propia, sin pestañas ni barra)."""
+    import os
+    import shutil
+    import subprocess
+    import sys
+    if sys.platform == "win32":
+        pf = [os.environ.get(k, "") for k in ("ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA")]
+        cands = [os.path.join(b, *rel) for b in pf if b for rel in (
+            ("Microsoft", "Edge", "Application", "msedge.exe"),
+            ("Google", "Chrome", "Application", "chrome.exe"))]
+        for exe in cands:
+            if os.path.exists(exe):
+                subprocess.Popen([exe, f"--app={url}", "--window-size=1400,900"])
+                return
+    else:
+        for name in ("chromium", "google-chrome", "chromium-browser"):
+            if shutil.which(name):
+                subprocess.Popen([name, f"--app={url}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                return
+    webbrowser.open(url)
+
+
+def serve(cfg_path: str, port: int = 4747, open_browser: bool = True) -> None:
+    load(cfg_path)  # falla temprano si el config está mal
+    url = f"http://127.0.0.1:{port}"
+    try:
+        srv = ThreadingHTTPServer(("127.0.0.1", port), make_handler(State(cfg_path)))
+    except OSError:
+        # Ya hay un Oxyopes abierto: solo se muestra la ventana
+        if open_browser:
+            open_window(url)
+        return
+    print(f"  Oxyopes en {url}  (cierra esta ventana para salir)")
+    if open_browser:
+        open_window(url)
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
