@@ -38,6 +38,12 @@ En la galería:
 
 Pulsa `?` para ver todos los atajos.
 
+## Actualizaciones
+
+Si instalaste Oxyopes clonando el repo, se mantiene al día solo. Al abrirlo, y cada 30 minutos, revisa GitHub. Si hay mejoras, aparece un aviso verde arriba a la derecha con la lista de cambios; **Actualizar y reiniciar** baja la versión nueva, reinstala dependencias si cambiaron y recarga la ventana. Tus cambios locales, como tu `oxyopes.toml`, se guardan aparte y se vuelven a aplicar.
+
+La galería también se actualiza en vivo: si aparecen o se borran capturas en la carpeta (desde la terminal, el explorador o una carpeta compartida), se refleja en segundos. La versión instalada se ve en la ayuda (`?`).
+
 ## Sin internet
 
 Las carpetas y los archivos `.html` se sirven desde tu máquina, así que no necesitas red. Si no hay internet, Oxyopes lo detecta y corta al instante lo que viene de fuera (fuentes de Google, CDNs, analítica) para que la captura no se quede esperando. Las páginas salen con las fuentes del sistema en lugar de las web.

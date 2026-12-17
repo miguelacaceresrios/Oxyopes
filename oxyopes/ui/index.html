@@ -832,6 +832,7 @@
   [data-theme="light"] .actions .n { color: #0b3a62; text-shadow: none; }
 
   /* ---------- aviso de versión nueva ---------- */
+  header { z-index: 6 !important; }
   .upd { position: relative; display: none; }
   .upd.on { display: block; animation: vin .3s ease; }
   .upd > button {
@@ -860,6 +861,8 @@
   .upd-pop li::before { content: ""; width: 7px; height: 7px; margin-top: 6px; border-radius: 50%; background: #7ed957; box-shadow: 0 0 6px #7ed957; flex: none; }
   .upd-pop .row { display: flex; gap: 8px; justify-content: flex-end; }
   .upd-pop .btn { color: #0b3a62; }
+  .upd-pop .btn.ghost, [data-theme="light"] .hdr-right .upd-pop .btn.ghost { color: #2c628d; }
+  .upd-pop .btn.ghost:hover { background: rgba(255,255,255,.7); color: #0b3a62; }
   .upd-pop .segs { display: none; gap: 3px; margin: 4px 0 12px; }
   .upd.busy .segs { display: flex; }
   .upd-pop .segs i { flex: 1; height: 10px; border-radius: 2px; background: rgba(120,180,220,.25); border: 1px solid #fff; }
