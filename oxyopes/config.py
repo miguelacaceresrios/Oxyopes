@@ -27,6 +27,7 @@ class Project:
     cwd: Path | None = None
     port: int = 0
     ready_timeout: int = 120
+    scale: float = 1                # 2 = captura nítida tipo pantalla retina
 
     @property
     def source(self) -> str:
@@ -106,6 +107,7 @@ def load(path: str | Path = "oxyopes.toml") -> Config:
             cwd=cwd,
             port=int(p.get("port", 0)),
             ready_timeout=int(p.get("ready_timeout", d.get("ready_timeout", 120))),
+            scale=float(p.get("scale", d.get("scale", 1))),
         )
 
     out = (path.parent / d.get("out", "capturas")).resolve()

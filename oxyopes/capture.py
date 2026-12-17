@@ -41,6 +41,39 @@ async () => {
 }
 """
 
+# En una captura de página completa, lo fijo a la ventana (fondos degradados, capas de
+# partículas, background-attachment: fixed) solo se pinta en la primera pantalla y debajo
+# queda color plano. Se estiran a toda la página; las barras fijas pequeñas no se tocan.
+STRETCH_JS = """
+() => {
+  const vw = innerWidth, vh = innerHeight;
+  const H = Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0);
+  for (const el of [document.documentElement, document.body]) {
+    if (el && getComputedStyle(el).backgroundAttachment.includes('fixed'))
+      el.style.setProperty('background-attachment', 'scroll', 'important');
+  }
+  if (H <= vh + 4) return 0;
+  let n = 0;
+  for (const el of document.querySelectorAll('body *')) {
+    const cs = getComputedStyle(el);
+    if (cs.backgroundAttachment.includes('fixed')) el.style.setProperty('background-attachment', 'scroll', 'important');
+    if (cs.position !== 'fixed') continue;
+    const r = el.getBoundingClientRect();
+    // solo capas que tapan casi toda la ventana: fondos, no menús ni botones flotantes
+    if (r.width >= vw * .9 && r.height >= vh * .9) {
+      el.style.setProperty('position', 'absolute', 'important');
+      el.style.setProperty('top', '0', 'important');
+      el.style.setProperty('bottom', 'auto', 'important');
+      el.style.setProperty('height', H + 'px', 'important');
+      // fixed siempre crea su propia capa; absolute no: sin esto el fondo tapa la barra de arriba
+      el.style.setProperty('z-index', cs.zIndex === 'auto' ? '0' : cs.zIndex, 'important');
+      n++;
+    }
+  }
+  return n;
+}
+"""
+
 UNFIX_JS = """
 () => {
   for (const el of document.querySelectorAll('body *')) {
@@ -70,9 +103,9 @@ def route_slug(route: str) -> str:
 
 
 async def _shoot(browser, url: str, size: tuple[int, int], dest: Path, delay: int,
-                 hide: list[str], unfix: bool, fmt: str, local_only: bool = False) -> None:
+                 hide: list[str], unfix: bool, fmt: str, local_only: bool = False, scale: float = 1) -> None:
     ctx = await browser.new_context(viewport={"width": size[0], "height": size[1]},
-                                    device_scale_factor=1, reduced_motion="reduce",
+                                    device_scale_factor=scale, reduced_motion="reduce",
                                     # sin esto, un CSP estricto bloquea el CSS que congela animaciones
                                     bypass_csp=True)
     if local_only:
@@ -105,6 +138,7 @@ async def _shoot(browser, url: str, size: tuple[int, int], dest: Path, delay: in
         await page.evaluate(AUTOSCROLL_JS)
         if unfix:
             await page.evaluate(UNFIX_JS)
+        await page.evaluate(STRETCH_JS)
         if delay > 0:
             await page.wait_for_timeout(delay)
 
@@ -148,7 +182,7 @@ async def _snap_routes(cfg, project, base, day, jobs, on, stop) -> list[Shot]:
             on({"type": "start", "project": project.name, "route": route, "viewport": vp})
             try:
                 await _shoot(browser, url, cfg.viewports[vp], dest, project.delay,
-                             project.hide, project.unfix, project.format, local_only)
+                             project.hide, project.unfix, project.format, local_only, project.scale)
                 shot = Shot(project.name, route, vp, dest)
             except Exception as e:  # noqa: BLE001 — se reporta y se sigue
                 shot = Shot(project.name, route, vp, None, str(e).splitlines()[0])
