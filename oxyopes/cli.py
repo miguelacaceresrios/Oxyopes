@@ -17,6 +17,7 @@ def main() -> None:
     ui = sub.add_parser("ui", help="abre la interfaz (por defecto)")
     ui.add_argument("--port", type=int, default=4747)
     ui.add_argument("--no-open", action="store_true")
+    ui.add_argument("--watch", action="store_true", help="apagarse al cerrar la ventana aunque no la abra")
 
     s = sub.add_parser("snap", help="captura uno o más proyectos")
     s.add_argument("projects", nargs="*")
@@ -36,7 +37,7 @@ def main() -> None:
 
     if a.cmd in (None, "ui"):
         from .server import serve
-        serve(a.config, getattr(a, "port", 4747), not getattr(a, "no_open", False))
+        serve(a.config, getattr(a, "port", 4747), not getattr(a, "no_open", False), getattr(a, "watch", False))
     elif a.cmd == "list":
         for p in cfg.projects.values():
             print(f"{p.name:<20} {p.source}  [{len(p.routes)} rutas · {', '.join(p.viewports)}]")

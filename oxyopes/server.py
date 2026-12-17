@@ -13,7 +13,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 import sys
 
-from . import capture, pack
+from . import capture, pack, update
 from .config import ConfigError, load
 
 UI = Path(__file__).parent / "ui" / "index.html"
@@ -38,6 +38,20 @@ class State:
             # progreso global de toda la tanda, no por proyecto
             e = {**e, "gi": self.done, "gn": self.total}
             self.events.append(e)
+
+
+def stamp(out: Path) -> str:
+    """Huella barata de la carpeta de capturas: cambia si se agrega, borra o reescribe una."""
+    n = size = 0
+    last = 0.0
+    if out.exists():
+        for f in out.rglob("*"):
+            if f.suffix.lower() in (".png", ".webp"):
+                st = f.stat()
+                n += 1
+                size += st.st_size
+                last = max(last, st.st_mtime)
+    return f"{n}-{size}-{last:.3f}"
 
 
 def gallery(out: Path) -> list[dict]:
@@ -94,6 +108,12 @@ def make_handler(state: State):
                 self.wfile.write((UI.parent / "icon.png").read_bytes())
             elif path == "/api/ping":
                 self._json({"ok": True})
+            elif path == "/api/stamp":
+                self._json({"stamp": stamp(self._cfg().out)})
+            elif path == "/api/version":
+                self._json(update.version())
+            elif path == "/api/update":
+                self._json(update.check())
             elif path == "/api/projects":
                 try:
                     cfg = self._cfg()
@@ -196,6 +216,14 @@ def make_handler(state: State):
                 return self._json({"ok": True})
             if path in ("/api/delete", "/api/reveal"):
                 return self._files(path, body)
+            if path == "/api/update":
+                if state.running:
+                    return self._json({"ok": False, "error": "Espera a que termine la captura"}, 409)
+                res = update.apply()
+                self._json(res, 200 if res["ok"] else 500)
+                if res["ok"]:
+                    threading.Thread(target=restart, args=(state,), daemon=True).start()
+                return
             if path != "/api/snap":
                 return self.send_error(404)
             with state.lock:
@@ -242,6 +270,23 @@ def run_job(state: State, req: dict) -> None:
             state.running = False
 
 
+def restart(state: State) -> None:
+    """Se relanza con el código nuevo y deja la ventana abierta: la interfaz recarga sola."""
+    import os
+    import subprocess
+    time.sleep(.4)  # que la respuesta llegue antes de cerrar
+    exe = sys.executable
+    if sys.platform == "win32" and not sys.stdout:
+        exe = str(Path(exe).with_name("pythonw.exe"))
+    srv = state.server
+    srv.shutdown()
+    srv.server_close()
+    subprocess.Popen([exe, "-m", "oxyopes", "-c", state.cfg_path, "ui", "--port", str(srv.server_address[1]),
+                      "--no-open", "--watch"], cwd=os.getcwd(),
+                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "DETACHED_PROCESS", 0))
+    os._exit(0)
+
+
 def reveal(f: Path) -> None:
     """Abre el explorador de archivos con la captura marcada."""
     import subprocess
@@ -277,7 +322,7 @@ def open_window(url: str) -> None:
     webbrowser.open(url)
 
 
-def serve(cfg_path: str, port: int = 4747, open_browser: bool = True) -> None:
+def serve(cfg_path: str, port: int = 4747, open_browser: bool = True, watch: bool = False) -> None:
     load(cfg_path)  # falla temprano si el config está mal
     url = f"http://127.0.0.1:{port}"
     try:
@@ -288,10 +333,13 @@ def serve(cfg_path: str, port: int = 4747, open_browser: bool = True) -> None:
             open_window(url)
         return
     state = srv.RequestHandlerClass.state
+    state.server = srv
+    state.cfg_path = str(Path(cfg_path).resolve())
     if sys.stdout:
         print(f"  Oxyopes en {url}  (cierra esta ventana para salir)")
     if open_browser:
         open_window(url)
+    if open_browser or watch:
         # Sin consola (pythonw) no hay ventana que cerrar: el servidor se apaga solo
         # cuando la interfaz deja de dar señales y no hay una captura en curso.
         def watchdog():

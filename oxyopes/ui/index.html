@@ -830,6 +830,41 @@
   [data-theme="light"] .progress div { background: linear-gradient(180deg, #d6ffb8, #6fd23a 50%, #3fa52a); box-shadow: 0 0 10px rgba(140,230,100,.9); }
   [data-theme="light"] .meta b { color: #0b3a62; }
   [data-theme="light"] .actions .n { color: #0b3a62; text-shadow: none; }
+
+  /* ---------- aviso de versión nueva ---------- */
+  .upd { position: relative; display: none; }
+  .upd.on { display: block; animation: vin .3s ease; }
+  .upd > button {
+    display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px 0 6px; border-radius: 999px; cursor: pointer;
+    font: 600 13px var(--sans); color: #fff; text-shadow: 0 1px 1px rgba(20,80,0,.5);
+    border: 1.5px solid #eaffd5;
+    background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.8), transparent 60%), linear-gradient(180deg, #a8ec7c, #4fbf2c);
+    box-shadow: inset 0 1px 0 #fff, 0 0 16px rgba(140,230,100,.7), 0 3px 10px rgba(0,60,20,.25);
+    animation: glowpulse 2.4s ease-in-out infinite;
+  }
+  @keyframes glowpulse { 50% { box-shadow: inset 0 1px 0 #fff, 0 0 26px rgba(160,240,110,1), 0 3px 10px rgba(0,60,20,.25); } }
+  .upd > button i {
+    width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-style: normal;
+    background: radial-gradient(circle at 35% 28%, #fff, #eaffd5 60%, #bdf0a0); color: #2f8f1c; text-shadow: none;
+  }
+  .upd-pop {
+    position: absolute; right: 0; top: 44px; width: 340px; z-index: 30; display: none; padding: 16px 18px; border-radius: 20px; color: #0b3a62;
+    background: linear-gradient(160deg, rgba(255,255,255,.9), rgba(230,246,255,.78)); border: 1.5px solid #fff;
+    backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 #fff, 0 18px 40px rgba(0,60,120,.3);
+  }
+  .upd.open .upd-pop { display: block; animation: vin .18s ease; }
+  .upd-pop h4 { font: 400 17px var(--sans); margin-bottom: 4px; }
+  .upd-pop small { color: #4b7da3; font-size: 12px; }
+  .upd-pop ul { list-style: none; padding: 0; margin: 12px 0 14px; display: grid; gap: 6px; max-height: 220px; overflow: auto; font-size: 13px; }
+  .upd-pop li { display: flex; gap: 9px; }
+  .upd-pop li::before { content: ""; width: 7px; height: 7px; margin-top: 6px; border-radius: 50%; background: #7ed957; box-shadow: 0 0 6px #7ed957; flex: none; }
+  .upd-pop .row { display: flex; gap: 8px; justify-content: flex-end; }
+  .upd-pop .btn { color: #0b3a62; }
+  .upd-pop .segs { display: none; gap: 3px; margin: 4px 0 12px; }
+  .upd.busy .segs { display: flex; }
+  .upd-pop .segs i { flex: 1; height: 10px; border-radius: 2px; background: rgba(120,180,220,.25); border: 1px solid #fff; }
+  .upd-pop .segs i.on { background: linear-gradient(180deg, #d6ffb8, #6fd23a 50%, #3fa52a); }
+  .ver { margin-top: 16px; font-size: 12px; color: var(--dim); }
 </style>
 </head>
 <body>
@@ -885,6 +920,16 @@
     <button class="btn primary" id="go">Capturar</button>
   </div>
   <div class="hdr-right">
+    <div class="upd" id="upd">
+      <button id="updBtn" title="Hay una versión nueva de Oxyopes"><i>↑</i><span id="updTxt">versión nueva</span></button>
+      <div class="upd-pop">
+        <h4 id="updHead">versión nueva disponible</h4>
+        <small id="updSub"></small>
+        <ul id="updList"></ul>
+        <div class="segs" id="updSegs"></div>
+        <div class="row"><button class="btn ghost" id="updLater">luego</button><button class="btn primary" id="updGo">Actualizar y reiniciar</button></div>
+      </div>
+    </div>
     <button class="btn ghost icon" id="help" title="Atajos de teclado (?)"><svg><use href="#i-key"/></svg></button>
     <button class="btn ghost icon" id="theme" title="Tema claro / oscuro"><svg><use href="#i-sun"/></svg></button>
   </div>
@@ -1001,6 +1046,7 @@
     <dt><kbd>Supr</kbd></dt><dd>Borrar la actual o las seleccionadas</dd>
     <dt><kbd>Esc</kbd></dt><dd>Cerrar / quitar selección</dd>
   </dl>
+  <p class="ver" id="ver"></p>
 </div></div>
 <div class="confirm" id="confirm"><div>
   <b id="cTitle"></b><p id="cText"></p>
@@ -1109,12 +1155,43 @@ $("#projQ").oninput = e => {
 $("#url").oninput = syncGo;
 
 /* ---------- galería ---------- */
-async function loadGallery() {
-  try { state.items = await api("/api/gallery"); } catch (e) { return toast(e.message); }
-  const live = new Set(state.items.map(i => i.file));
+async function loadGallery(quiet) {
+  let items;
+  try { items = await api("/api/gallery"); } catch (e) { return quiet || toast(e.message); }
+  const before = new Set(state.items.map(i => i.file));
+  const key = items.map(i => i.file + i.mtime).join("|");
+  if (key === state.gkey) return;          // nada cambió: no se toca el DOM
+  state.gkey = key;
+  const current = state.shown[state.current]?.file;
+  state.items = items;
+  const live = new Set(items.map(i => i.file));
   for (const f of [...state.picked]) if (!live.has(f)) state.picked.delete(f);
   renderFilters(); render();
+  // nuevas desde fuera (terminal, explorador, otra persona en la carpeta compartida)
+  if (quiet && before.size) {
+    const fresh = items.filter(i => !before.has(i.file)).length, gone = [...before].filter(f => !live.has(f)).length;
+    if (fresh) toast(`${fresh} captura${fresh > 1 ? "s" : ""} nueva${fresh > 1 ? "s" : ""} en la carpeta`, true);
+    else if (gone) toast(`${gone} captura${gone > 1 ? "s" : ""} ya no está${gone > 1 ? "n" : ""}`, true);
+  }
+  if (current && viewer.classList.contains("open")) {
+    const i = state.shown.findIndex(x => x.file === current);
+    if (i >= 0) state.current = i, $("#vpos").textContent = `${i + 1}/${state.shown.length}`;
+    else state.shown.length ? openViewer(Math.min(state.current, state.shown.length - 1)) : closeViewer();
+  }
 }
+
+// Vigila la carpeta: una huella barata cada pocos segundos; la galería solo se pide si cambió
+async function watchFolder() {
+  if (document.hidden || document.body.classList.contains("busy")) return;
+  try {
+    const { stamp } = await api("/api/stamp");
+    if (state.stamp && stamp !== state.stamp) await loadGallery(true);
+    state.stamp = stamp;
+  } catch {}
+}
+setInterval(watchFolder, 4000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { watchFolder(); checkUpdate(); } });
+window.addEventListener("focus", watchFolder);
 
 function chips(el, values, cur, set, all) {
   el.innerHTML = values.length > 1 ? [`<button class="chip ${cur == null ? "on" : ""}" data-v="">${all}</button>`,
@@ -1513,6 +1590,43 @@ loadGallery();
 
 // Señal de vida: si la ventana se cierra, el servidor se apaga solo
 setInterval(() => fetch("/api/ping").catch(() => {}), 20000);
+
+/* ---------- versiones nuevas ---------- */
+let lastCheck = 0;
+async function checkUpdate(force) {
+  if (!force && Date.now() - lastCheck < 30 * 60e3) return;
+  lastCheck = Date.now();
+  let u; try { u = await api("/api/update"); } catch { return; }
+  if (u.hash) $("#ver").textContent = `versión ${u.hash} · ${u.date} — ${u.subject}`;
+  const n = u.behind || 0;
+  $("#upd").classList.toggle("on", n > 0);
+  if (!n) return;
+  $("#updTxt").textContent = `${n} mejora${n > 1 ? "s" : ""} nueva${n > 1 ? "s" : ""}`;
+  $("#updSub").textContent = `tienes ${u.hash}; se guardan aparte tus cambios locales (como oxyopes.toml)`;
+  $("#updList").innerHTML = (u.commits || []).map(c => `<li>${esc(c.subject)}</li>`).join("");
+}
+$("#updBtn").onclick = e => { e.stopPropagation(); $("#upd").classList.toggle("open"); };
+$("#updLater").onclick = () => $("#upd").classList.remove("open");
+document.addEventListener("click", e => { if (!e.target.closest("#upd")) $("#upd").classList.remove("open"); });
+$("#updGo").onclick = async () => {
+  const up = $("#upd"); up.classList.add("busy");
+  $("#updGo").disabled = true; $("#updGo").textContent = "Actualizando…"; $("#updLater").disabled = true;
+  let k = 0; const SEG = 16;
+  const tick = setInterval(() => { k = Math.min(SEG - 1, k + 1); $("#updSegs").innerHTML = Array.from({ length: SEG }, (_, j) => `<i class="${j < k ? "on" : ""}"></i>`).join(""); }, 350);
+  try { await api("/api/update", {}); }
+  catch (e) { clearInterval(tick); up.classList.remove("busy"); $("#updGo").disabled = false; $("#updLater").disabled = false; $("#updGo").textContent = "Reintentar"; return toast(e.message); }
+  $("#updHead").textContent = "reiniciando con la versión nueva…";
+  // espera a que el servidor vuelva y recarga la ventana
+  const t0 = Date.now();
+  await new Promise(r => setTimeout(r, 1200));
+  while (Date.now() - t0 < 60e3) {
+    try { const r = await fetch("/api/ping", { cache: "no-store" }); if (r.ok) { location.reload(); return; } } catch {}
+    await new Promise(r => setTimeout(r, 700));
+  }
+  clearInterval(tick); toast("No volvió a arrancar: ábrelo de nuevo desde el escritorio");
+};
+setTimeout(() => checkUpdate(true), 2500);
+setInterval(checkUpdate, 5 * 60e3);
 // Si quedó una captura corriendo (p. ej. se recargó la ventana), retomar el progreso
 api("/api/job?since=0").then(j => { if (j.running) { document.body.classList.add("busy"); $("#go").textContent = "Cancelar"; poll(); } }).catch(() => {});
 </script>
