@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oxyopes</title>
 <link rel="icon" href="/icon.png">
-<script>document.documentElement.dataset.theme = localStorage.getItem("oxy.theme") || "dark";</script>
+<script>document.documentElement.dataset.theme = localStorage.getItem("oxy.theme2") || "light";</script>
 <style>
   :root, [data-theme="dark"] {
     --bg: #12110e; --bg2: #171612; --panel: #1d1c17; --panel2: #24221c;
@@ -749,6 +749,87 @@
 
   @media (max-width: 1000px) { .viewer { grid-template-columns: 1fr; } .vside { display: none; } }
   @media (prefers-reduced-motion: reduce) { .vdecor * { animation: none !important; } }
+
+  /* ================= galería · cielo de cristal (tema claro) ================= */
+  [data-theme="light"] {
+    --bg: #3aa6ec; --bg2: rgba(255,255,255,.3); --panel: rgba(255,255,255,.5); --panel2: rgba(255,255,255,.72);
+    --line: rgba(255,255,255,.92); --line2: rgba(255,255,255,.7);
+    --ink: #0b3a62; --dim: #2c628d; --faint: #5f8fb5;
+    --amber: #1b95db; --amber-ink: #fff; --amber-soft: rgba(255,255,255,.35);
+    --glow: rgba(255,255,255,.45); --rim: #fff;
+    --shadow: 0 14px 34px rgba(0,60,120,.22);
+    --checker: rgba(255,255,255,.18);
+    --sky: linear-gradient(180deg, #1a7fd6 0%, #3aa6ec 30%, #8fd4f7 58%, #d9f3fd 70%, #6fcde8 71%, #23a3c9 84%, #0f7fa8 100%);
+    --slab: linear-gradient(160deg, rgba(255,255,255,.64), rgba(225,245,255,.34) 45%, rgba(200,235,255,.28));
+    --btn: linear-gradient(180deg, rgba(255,255,255,.92) 0%, rgba(240,250,255,.62) 48%, rgba(210,238,253,.55) 52%, rgba(240,250,255,.75) 100%);
+    --btn-ink: #0b3a62; --btn-shadow: 0 1px 0 rgba(255,255,255,.8);
+    --field: linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,.78));
+  }
+  .scene { position: fixed; z-index: 0; display: none; }
+  [data-theme="light"] .scene { display: block; }
+  [data-theme="light"] body::before { display: none; }
+  [data-theme="light"] .scene .o1 { left: auto; right: 22%; top: 64%; }
+  [data-theme="light"] .scene .l1 { left: -40px; bottom: 150px; }
+  [data-theme="light"] .scene .o3 { left: 47%; top: 42%; }
+  [data-theme="light"] .scene .o2 { top: 30%; }
+
+  [data-theme="light"] aside, [data-theme="light"] .toolbar, [data-theme="light"] .card, [data-theme="light"] .actions,
+  [data-theme="light"] .toast, [data-theme="light"] .help > div, [data-theme="light"] .confirm > div {
+    border: 1.5px solid rgba(255,255,255,.92);
+    box-shadow: inset 0 1px 0 #fff, inset 0 0 18px rgba(255,255,255,.3), 0 14px 34px rgba(0,60,120,.2);
+  }
+  [data-theme="light"] aside::after, [data-theme="light"] .toolbar::after { border-color: rgba(255,255,255,.55); background: rgba(255,255,255,.1); box-shadow: none; }
+  [data-theme="light"] aside::before, [data-theme="light"] .toolbar::before, [data-theme="light"] .actions::before { opacity: .9; }
+
+  /* textos sobre el cielo: blancos, como en el visor */
+  [data-theme="light"] .brand h1 { color: #fff; font-weight: 300; text-transform: lowercase; font-size: 30px; text-shadow: 0 2px 12px rgba(0,70,140,.4); }
+  [data-theme="light"] .brand small { color: rgba(255,255,255,.92); text-shadow: 0 1px 4px rgba(0,60,120,.45); text-transform: lowercase; letter-spacing: .04em; }
+  [data-theme="light"] .eyes circle { fill: #fff; filter: drop-shadow(0 1px 3px rgba(0,60,120,.4)); }
+  [data-theme="light"] .eyes circle.big { fill: #7ed957; filter: drop-shadow(0 0 4px rgba(255,255,255,.9)); }
+  [data-theme="light"] header::after { background: linear-gradient(90deg, transparent, rgba(255,255,255,.95), transparent); box-shadow: 0 0 12px rgba(255,255,255,.7); }
+  [data-theme="light"] .hdr-right .btn.ghost { color: #fff; }
+  [data-theme="light"] .hdr-right .btn.ghost:hover { background: rgba(255,255,255,.25); }
+  [data-theme="light"] .day { color: #fff; font-weight: 400; font-size: 18px; text-transform: lowercase; text-shadow: 0 1px 8px rgba(0,60,120,.45); }
+  [data-theme="light"] .day small { color: rgba(255,255,255,.85); }
+  [data-theme="light"] .day::after { background: linear-gradient(90deg, rgba(255,255,255,.9), transparent); box-shadow: none; }
+  [data-theme="light"] .day .linkbtn { color: rgba(255,255,255,.9); text-shadow: 0 1px 4px rgba(0,60,120,.5); }
+  [data-theme="light"] .empty, [data-theme="light"] .empty p { color: #fff; text-shadow: 0 2px 12px rgba(0,70,140,.4); }
+
+  /* panel lateral y lista */
+  [data-theme="light"] .side-head h2, [data-theme="light"] h2 { color: #0b3a62; text-shadow: none; }
+  [data-theme="light"] .proj { border-bottom-color: rgba(255,255,255,.55); box-shadow: none; }
+  [data-theme="light"] .proj:hover { background: linear-gradient(90deg, rgba(255,255,255,.55), transparent); }
+  [data-theme="light"] .proj.on { background: linear-gradient(90deg, rgba(255,255,255,.9), rgba(255,255,255,.35) 70%, transparent); box-shadow: inset 3px 0 0 #7ed957; }
+  [data-theme="light"] .box { background: rgba(255,255,255,.6); border: 1.5px solid #fff; box-shadow: inset 0 1px 2px rgba(0,60,120,.25); }
+  [data-theme="light"] .proj.on .box { background: radial-gradient(circle at 35% 28%, #eaffd5, #7ed957 55%, #3fa52a); border-color: #eaffd5; box-shadow: 0 0 10px rgba(140,230,100,.8); }
+  [data-theme="light"] .logbox { border-top-color: rgba(255,255,255,.6); }
+
+  /* controles de vidrio */
+  [data-theme="light"] .btn, [data-theme="light"] .chip { border: 1.5px solid rgba(255,255,255,.95); box-shadow: inset 0 1px 0 #fff, 0 3px 10px rgba(0,60,120,.15); }
+  [data-theme="light"] .btn:hover, [data-theme="light"] .chip:hover { box-shadow: inset 0 1px 0 #fff, 0 0 18px rgba(255,255,255,.85); }
+  [data-theme="light"] .btn.primary, [data-theme="light"] .chip.on, [data-theme="light"] .seg input:checked + span {
+    background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.75), transparent 60%), linear-gradient(180deg, #5ec2f6, #1b8fd8);
+    border-color: #fff; color: #fff; text-shadow: 0 1px 2px rgba(0,50,100,.5);
+    box-shadow: inset 0 1px 0 #fff, 0 0 14px rgba(255,255,255,.6), 0 3px 10px rgba(0,60,120,.25);
+  }
+  [data-theme="light"] .seg { background: rgba(255,255,255,.3); border: 1.5px solid rgba(255,255,255,.85); box-shadow: inset 0 1px 3px rgba(0,60,120,.2); }
+  [data-theme="light"] .seg span { color: #fff; text-shadow: 0 1px 3px rgba(0,60,120,.5); }
+  [data-theme="light"] .field { background: var(--field); border: 1.5px solid rgba(255,255,255,.95); box-shadow: inset 0 1px 3px rgba(0,60,120,.18); }
+  [data-theme="light"] header .field { background: rgba(255,255,255,.28); }
+  [data-theme="light"] header .field input { color: #fff; }
+  [data-theme="light"] header .field input::placeholder, [data-theme="light"] header .field svg { color: rgba(255,255,255,.85); }
+  [data-theme="light"] .tag { background: rgba(255,255,255,.6); border-color: #fff; color: #2c628d; }
+  [data-theme="light"] .tag.new { background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.8), transparent 60%), linear-gradient(180deg, #a8ec7c, #4fbf2c); color: #fff; border-color: #eaffd5; text-shadow: 0 1px 1px rgba(20,80,0,.5); }
+
+  /* tarjetas */
+  [data-theme="light"] .card:hover { border-color: #fff; box-shadow: inset 0 1px 0 #fff, 0 0 30px rgba(255,255,255,.75), 0 18px 40px rgba(0,60,120,.25); }
+  [data-theme="light"] .thumb { border: 1.5px solid #fff; box-shadow: 0 6px 16px rgba(0,60,120,.18); }
+  [data-theme="light"] .card.sel { box-shadow: inset 0 1px 0 #fff, 0 0 0 2.5px #7ed957, 0 0 24px rgba(140,230,100,.7); }
+  [data-theme="light"] .card.sel .pick { background: radial-gradient(circle at 35% 28%, #eaffd5, #7ed957 55%, #3fa52a); border-color: #eaffd5; }
+  [data-theme="light"] .card.fresh { border-color: #eaffd5; box-shadow: inset 0 1px 0 #fff, 0 0 0 1.5px #a8ec7c, 0 0 18px rgba(140,230,100,.5); }
+  [data-theme="light"] .progress div { background: linear-gradient(180deg, #d6ffb8, #6fd23a 50%, #3fa52a); box-shadow: 0 0 10px rgba(140,230,100,.9); }
+  [data-theme="light"] .meta b { color: #0b3a62; }
+  [data-theme="light"] .actions .n { color: #0b3a62; text-shadow: none; }
 </style>
 </head>
 <body>
@@ -770,6 +851,22 @@
   <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
 </svg>
 
+<div class="vdecor scene" aria-hidden="true">
+  <div class="sun"></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="cloud c4"></div>
+  <div class="sea"></div>
+  <div class="arc"></div>
+  <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="orb o4"></div><div class="orb o5"></div>
+  <div class="pixels"></div>
+  <svg class="leaf l1" viewBox="0 0 120 80"><defs><linearGradient id="lf2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8f27c"/><stop offset=".55" stop-color="#4fbf2c"/><stop offset="1" stop-color="#1f7f18"/></linearGradient></defs>
+    <path d="M6 74 C20 20 70 2 116 6 C104 52 62 82 6 74 Z" fill="url(#lf2)"/><path d="M6 74 C40 50 70 30 112 9" stroke="#e9ffd0" stroke-width="2" fill="none" opacity=".75"/>
+    <ellipse cx="62" cy="40" rx="5" ry="3.5" fill="#fff" opacity=".85"/><ellipse cx="84" cy="26" rx="3" ry="2" fill="#fff" opacity=".8"/></svg>
+  <svg class="leaf l2" viewBox="0 0 120 80"><path d="M6 74 C20 20 70 2 116 6 C104 52 62 82 6 74 Z" fill="url(#lf2)"/><path d="M6 74 C40 50 70 30 112 9" stroke="#e9ffd0" stroke-width="2" fill="none" opacity=".75"/><ellipse cx="50" cy="48" rx="4" ry="3" fill="#fff" opacity=".85"/></svg>
+  <svg class="fly" viewBox="0 0 80 60"><defs><linearGradient id="bw2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9f6ff"/><stop offset=".5" stop-color="#3fb6f0"/><stop offset="1" stop-color="#0c5fb0"/></linearGradient></defs>
+    <g class="w wl"><path d="M38 30 C24 4 4 6 6 22 C8 34 26 34 38 30 Z" fill="url(#bw2)" stroke="#06325e" stroke-width="1.5"/><path d="M38 32 C26 38 14 50 22 54 C30 58 36 44 38 32 Z" fill="url(#bw2)" stroke="#06325e" stroke-width="1.5"/></g>
+    <g class="w wr"><path d="M42 30 C56 4 76 6 74 22 C72 34 54 34 42 30 Z" fill="url(#bw2)" stroke="#06325e" stroke-width="1.5"/><path d="M42 32 C54 38 66 50 58 54 C50 58 44 44 42 32 Z" fill="url(#bw2)" stroke="#06325e" stroke-width="1.5"/></g>
+    <rect x="38.5" y="20" width="3" height="26" rx="1.5" fill="#06325e"/></svg>
+</div>
 <header>
   <div class="brand">
     <!-- los ojos de la araña lince: dos grandes al frente, seis pequeños alrededor -->
@@ -944,7 +1041,7 @@ function toast(msg, ok) {
 
 /* ---------- tema y tamaño ---------- */
 function applyTheme(t) {
-  document.documentElement.dataset.theme = t; localStorage.setItem("oxy.theme", t);
+  document.documentElement.dataset.theme = t; localStorage.setItem("oxy.theme2", t);
   $("#theme use").setAttribute("href", t === "dark" ? "#i-sun" : "#i-moon");
 }
 $("#theme").onclick = () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
