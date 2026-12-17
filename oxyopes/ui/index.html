@@ -350,7 +350,7 @@
 
   <div class="bar">
     <div class="seg" id="vps" title="Tamaños de pantalla a capturar"></div>
-    <label class="field url"><svg><use href="#i-link"/></svg><input id="url" placeholder="…o pega una URL suelta" spellcheck="false"></label>
+    <label class="field url"><svg><use href="#i-link"/></svg><input id="url" placeholder="…o una URL, carpeta o archivo .html" spellcheck="false"></label>
     <button class="btn primary" id="go">Capturar</button>
   </div>
   <div class="hdr-right">
@@ -823,6 +823,8 @@ function log(e) {
     if (e.file) state.fresh.add(e.file);
   } else if (e.type === "boot") {
     d.className = "boot"; s.textContent = `levantando ${e.project}…`; d.title = e.detail;
+  } else if (e.type === "note") {
+    d.className = "note"; s.textContent = `${e.project}: ${e.detail}`;
   } else if (e.type === "fatal") {
     d.className = "err"; s.textContent = e.error;
   } else return;
@@ -882,6 +884,8 @@ window.addEventListener("resize", () => { clearTimeout(window._rz); window._rz =
 
 loadProjects();
 loadGallery();
+// Señal de vida: si la ventana se cierra, el servidor se apaga solo
+setInterval(() => fetch("/api/ping").catch(() => {}), 20000);
 // Si quedó una captura corriendo (p. ej. se recargó la ventana), retomar el progreso
 api("/api/job?since=0").then(j => { if (j.running) { document.body.classList.add("busy"); $("#go").textContent = "Cancelar"; poll(); } }).catch(() => {});
 </script>

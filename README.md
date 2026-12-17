@@ -20,11 +20,11 @@ playwright install chromium
 oxyopes
 ```
 
-La interfaz se abre en su propia ventana (`http://127.0.0.1:4747`).
+La interfaz se abre en su propia ventana (`http://127.0.0.1:4747`). En Windows corre sin consola y se apaga sola un par de minutos después de cerrar la ventana.
 
 ## Usar
 
-1. Marca uno o más proyectos a la izquierda, o pega una URL arriba. Funciona sin `https://`.
+1. Marca uno o más proyectos a la izquierda, o pega arriba una URL (no hace falta `https://`), una carpeta o un archivo `.html` de tu disco.
 2. Elige los tamaños de pantalla: `desktop`, `tablet` y `mobile`.
 3. Pulsa **Capturar**. Se capturan varias páginas a la vez y el botón muestra el avance; si pulsas de nuevo, se cancela.
 
@@ -37,6 +37,12 @@ En la galería:
 - **Tema claro u oscuro** y tamaño de miniaturas ajustable. La app recuerda lo que elegiste.
 
 Pulsa `?` para ver todos los atajos.
+
+## Sin internet
+
+Las carpetas y los archivos `.html` se sirven desde tu máquina, así que no necesitas red. Si no hay internet, Oxyopes lo detecta y corta al instante lo que viene de fuera (fuentes de Google, CDNs, analítica) para que la captura no se quede esperando. Las páginas salen con las fuentes del sistema en lugar de las web.
+
+En `oxyopes.toml`, `dir` también acepta un archivo concreto: `dir = "../sitio/promo.html"`.
 
 ## Compartir
 
@@ -93,6 +99,7 @@ Las capturas se guardan en `capturas/<proyecto>/<fecha>/<ruta>@<tamaño>.png`.
 oxyopes snap mi-sitio        # un proyecto
 oxyopes snap --all           # todos
 oxyopes url ejemplo.com --viewport mobile
+oxyopes url ../sitio/index.html    # archivo local, sin red
 oxyopes list
 ```
 

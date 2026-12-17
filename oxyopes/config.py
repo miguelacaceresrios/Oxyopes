@@ -73,6 +73,11 @@ def load(path: str | Path = "oxyopes.toml") -> Config:
         if len(modes) != 1:
             raise ConfigError(f"proyecto '{name}': usa exactamente uno de base, dir o run")
         folder = _path(path.parent, p["dir"]) if "dir" in p else None
+        page_route = None
+        if folder and folder.is_file() and folder.suffix.lower() in (".html", ".htm"):
+            # dir = "../sitio/pagina.html": se sirve su carpeta y se captura ese archivo
+            page_route = "/" if folder.name.lower() == "index.html" else "/" + folder.name
+            folder = folder.parent
         cwd = _path(path.parent, p.get("cwd", ".")) if "run" in p else None
         if folder and not folder.is_dir():
             raise ConfigError(f"proyecto '{name}': no existe la carpeta {folder}")
@@ -90,7 +95,7 @@ def load(path: str | Path = "oxyopes.toml") -> Config:
         projects[name] = Project(
             name=name,
             base=p.get("base", "").rstrip("/"),
-            routes=p.get("routes", ["/"]),
+            routes=p.get("routes", [page_route or "/"]),
             viewports=vps,
             delay=int(p.get("delay", d.get("delay", 500))),
             hide=list(d.get("hide", [])) + list(p.get("hide", [])),

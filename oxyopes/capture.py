@@ -12,7 +12,9 @@ from playwright.async_api import TimeoutError as PWTimeout
 from playwright.async_api import async_playwright
 
 from .config import Config, Project
-from .local import running
+from .local import local_target, online, running, static
+
+LOCAL_HOSTS = ("127.0.0.1", "localhost", "[::1]")
 
 FREEZE_CSS = """
 *, *::before, *::after {
@@ -68,11 +70,20 @@ def route_slug(route: str) -> str:
 
 
 async def _shoot(browser, url: str, size: tuple[int, int], dest: Path, delay: int,
-                 hide: list[str], unfix: bool, fmt: str) -> None:
+                 hide: list[str], unfix: bool, fmt: str, local_only: bool = False) -> None:
     ctx = await browser.new_context(viewport={"width": size[0], "height": size[1]},
                                     device_scale_factor=1, reduced_motion="reduce",
                                     # sin esto, un CSP estricto bloquea el CSS que congela animaciones
                                     bypass_csp=True)
+    if local_only:
+        # Sin red: lo externo (fuentes, CDNs, analítica) falla al instante en vez de colgar la carga
+        async def gate(route):
+            host = route.request.url.split("/")[2].split(":")[0] if "://" in route.request.url else ""
+            if route.request.url.startswith(("data:", "blob:")) or host in LOCAL_HOSTS or host == "[":
+                await route.continue_()
+            else:
+                await route.abort("internetdisconnected")
+        await ctx.route("**/*", gate)
     page = await ctx.new_page()
     try:
         resp = await page.goto(url, wait_until="load", timeout=45_000)
@@ -87,7 +98,10 @@ async def _shoot(browser, url: str, size: tuple[int, int], dest: Path, delay: in
         if hide:
             await page.add_style_tag(
                 content=",".join(hide) + "{display:none !important;}")
-        await page.evaluate("document.fonts.ready")
+        try:
+            await asyncio.wait_for(page.evaluate("document.fonts.ready"), 5)
+        except asyncio.TimeoutError:
+            pass  # una fuente que no llega no debe frenar la captura
         await page.evaluate(AUTOSCROLL_JS)
         if unfix:
             await page.evaluate(UNFIX_JS)
@@ -124,7 +138,7 @@ async def _snap_routes(cfg, project, base, day, jobs, on, stop) -> list[Shot]:
     sem = asyncio.Semaphore(PARALLEL)
     done = 0
 
-    async def one(browser, route, vp):
+    async def one(browser, route, vp, local_only):
         nonlocal done
         async with sem:
             if stop():
@@ -134,7 +148,7 @@ async def _snap_routes(cfg, project, base, day, jobs, on, stop) -> list[Shot]:
             on({"type": "start", "project": project.name, "route": route, "viewport": vp})
             try:
                 await _shoot(browser, url, cfg.viewports[vp], dest, project.delay,
-                             project.hide, project.unfix, project.format)
+                             project.hide, project.unfix, project.format, local_only)
                 shot = Shot(project.name, route, vp, dest)
             except Exception as e:  # noqa: BLE001 — se reporta y se sigue
                 shot = Shot(project.name, route, vp, None, str(e).splitlines()[0])
@@ -145,10 +159,14 @@ async def _snap_routes(cfg, project, base, day, jobs, on, stop) -> list[Shot]:
                 "file": shot.file.relative_to(cfg.out).as_posix() if shot.file else None,
                 "error": shot.error})
 
+    # Un proyecto local se captura igual sin internet: lo externo se corta al instante
+    local_only = base.startswith("http://127.0.0.1") and not online()
+    if local_only:
+        on({"type": "note", "project": project.name, "detail": "sin internet: solo recursos locales"})
     async with async_playwright() as pw:
         browser = await pw.chromium.launch()
         try:
-            await asyncio.gather(*(one(browser, r, vp) for r, vp in jobs))
+            await asyncio.gather(*(one(browser, r, vp, local_only) for r, vp in jobs))
         finally:
             await browser.close()
     return shots
@@ -162,20 +180,41 @@ def normalize_url(url: str) -> str:
     return url
 
 
+def _url_dest(url: str, out: Path, vp_name: str, fmt: str) -> Path:
+    from urllib.parse import urlparse
+    loc = local_target(url)
+    if loc:
+        folder, route = loc
+        name = folder.name + ("" if route == "/" else "-" + route.strip("/").rsplit(".", 1)[0])
+    else:
+        u = urlparse(normalize_url(url))
+        name = u.netloc + u.path
+    return out / "_sueltas" / date.today().isoformat() / f"{route_slug(name)}@{vp_name}.{fmt}"
+
+
 async def snap_url(url: str, out: Path, size: tuple[int, int], vp_name: str,
                    fmt: str = "png", delay: int = 500, browser=None) -> Path:
-    from urllib.parse import urlparse
-    url = normalize_url(url)
-    u = urlparse(url)
-    dest = out / "_sueltas" / date.today().isoformat() / \
-        f"{route_slug(u.netloc + u.path)}@{vp_name}.{fmt}"
+    """Una URL, o una carpeta / archivo .html del disco (se sirve en local, sin red)."""
+    dest = _url_dest(url, out, vp_name, fmt)
+    loc = local_target(url)
+
+    async def go(b):
+        if loc:
+            folder, route = loc
+            with static(folder, need_index=route == "/") as base:
+                await _shoot(b, base + route, size, dest, delay, [], False, fmt, not online())
+        else:
+            full = normalize_url(url)
+            local = full.split("/")[2].split(":")[0] in LOCAL_HOSTS
+            await _shoot(b, full, size, dest, delay, [], False, fmt, local and not online())
+
     if browser is not None:
-        await _shoot(browser, url, size, dest, delay, [], False, fmt)
+        await go(browser)
         return dest
     async with async_playwright() as pw:
         browser = await pw.chromium.launch()
         try:
-            await _shoot(browser, url, size, dest, delay, [], False, fmt)
+            await go(browser)
         finally:
             await browser.close()
     return dest

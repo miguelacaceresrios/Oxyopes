@@ -9,7 +9,13 @@ if errorlevel 1 (
   python -m playwright install chromium || goto fallo
 )
 
-python -m oxyopes
+rem Sin consola: la app se apaga sola al cerrar su ventana
+where pythonw >nul 2>nul
+if errorlevel 1 (
+  python -m oxyopes
+) else (
+  start "" pythonw -m oxyopes
+)
 exit /b
 
 :fallo

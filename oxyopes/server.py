@@ -5,11 +5,13 @@ import asyncio
 import json
 import mimetypes
 import threading
+import time
 import webbrowser
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
+import sys
 
 from . import capture, pack
 from .config import ConfigError, load
@@ -27,6 +29,7 @@ class State:
         self.events: list[dict] = []
         self.total = 0
         self.done = 0
+        self.seen = time.monotonic()  # última señal de vida de la ventana
 
     def push(self, e: dict) -> None:
         with self.lock:
@@ -55,8 +58,12 @@ def gallery(out: Path) -> list[dict]:
     return items
 
 
+IDLE_EXIT = 150  # s sin la ventana abierta (los navegadores frenan los timers en segundo plano)
+
+
 def make_handler(state: State):
     class H(BaseHTTPRequestHandler):
+        state = None  # se rellena abajo; el watchdog la lee
         def log_message(self, *a):  # silencio
             pass
 
@@ -73,6 +80,7 @@ def make_handler(state: State):
 
         def do_GET(self):
             path = urlparse(self.path).path
+            state.seen = time.monotonic()
             if path == "/":
                 body = UI.read_bytes()
                 self.send_response(200)
@@ -84,6 +92,8 @@ def make_handler(state: State):
                 self.send_header("Content-Type", "image/png")
                 self.end_headers()
                 self.wfile.write((UI.parent / "icon.png").read_bytes())
+            elif path == "/api/ping":
+                self._json({"ok": True})
             elif path == "/api/projects":
                 try:
                     cfg = self._cfg()
@@ -198,6 +208,7 @@ def make_handler(state: State):
             threading.Thread(target=run_job, args=(state, body), daemon=True).start()
             self._json({"ok": True})
 
+    H.state = state
     return H
 
 
@@ -276,9 +287,20 @@ def serve(cfg_path: str, port: int = 4747, open_browser: bool = True) -> None:
         if open_browser:
             open_window(url)
         return
-    print(f"  Oxyopes en {url}  (cierra esta ventana para salir)")
+    state = srv.RequestHandlerClass.state
+    if sys.stdout:
+        print(f"  Oxyopes en {url}  (cierra esta ventana para salir)")
     if open_browser:
         open_window(url)
+        # Sin consola (pythonw) no hay ventana que cerrar: el servidor se apaga solo
+        # cuando la interfaz deja de dar señales y no hay una captura en curso.
+        def watchdog():
+            while True:
+                time.sleep(15)
+                if time.monotonic() - state.seen > IDLE_EXIT and not state.running:
+                    srv.shutdown()
+                    return
+        threading.Thread(target=watchdog, daemon=True).start()
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

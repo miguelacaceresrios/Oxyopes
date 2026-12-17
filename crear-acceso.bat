@@ -10,4 +10,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$s.Description='Capturas de pagina completa';" ^
   "$s.Save()"
 echo Acceso directo creado en el Escritorio.
-timeout /t 2 >nul
+ping -n 3 127.0.0.1 >nul
