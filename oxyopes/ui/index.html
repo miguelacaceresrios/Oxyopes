@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Oxyopes</title>
 <link rel="icon" href="/icon.png">
 <script>document.documentElement.dataset.theme = localStorage.getItem("oxy.theme2") || "light";</script>
@@ -988,6 +989,264 @@
   /* acciones sobre la miniatura: perlas de vidrio */
   .mini.icon, .pick { border-radius: 50%; }
   .mini.icon { background: radial-gradient(circle at 35% 25%, #fff, rgba(225,244,255,.9) 55%, rgba(170,215,245,.9)); color: #1b6fae; }
+
+  /* =====================================================================
+     REDISEÑO · capa final unificada (ver docs/MEJORAS.md)
+     ===================================================================== */
+  :root {
+    --r1: 10px; --r2: 14px; --r3: 20px; --r4: 28px;
+    --ease: cubic-bezier(.2,.8,.2,1); --spring: cubic-bezier(.3,1.4,.5,1);
+    --e1: 0 2px 8px rgba(0,50,110,.14); --e2: 0 10px 28px rgba(0,50,110,.2); --e3: 0 22px 50px rgba(0,40,100,.3);
+    --glass: linear-gradient(160deg, rgba(255,255,255,.74), rgba(236,248,255,.52) 50%, rgba(214,238,253,.46));
+    --glass-hi: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255,255,255,.35);
+    --edge: 1.5px solid rgba(255,255,255,.92);
+    --brand: #1b8fd8; --leaf: #5cc935;
+    --t-ink: #08355e; --t-dim: #3a6d96; --t-faint: #6f97b8;
+    font-variant-numeric: tabular-nums;
+  }
+  [data-theme="dark"] {
+    --glass: linear-gradient(160deg, rgba(120,190,245,.24), rgba(40,110,190,.18) 50%, rgba(20,80,160,.26));
+    --glass-hi: inset 0 1px 0 rgba(200,240,255,.7), inset 0 0 0 1px rgba(160,220,255,.12);
+    --edge: 1px solid rgba(175,230,255,.5);
+    --t-ink: #eaf7ff; --t-dim: #a6d2ee; --t-faint: #74a6ca;
+    --e2: 0 12px 30px rgba(0,10,30,.5); --e3: 0 24px 54px rgba(0,8,26,.6);
+  }
+  html { color-scheme: light dark; }
+  ::selection { background: var(--brand); color: #fff; }
+
+  /* S4 · fuera capas fantasma y destellos */
+  aside::after, .toolbar::after, aside::before, .toolbar::before, .actions::before { display: none !important; }
+
+  /* S2/S9 · una sola receta de vidrio */
+  aside, .toolbar, .card, .actions, .toast, .help > div, .confirm > div, header {
+    background: var(--glass) !important; border: var(--edge) !important;
+    box-shadow: var(--glass-hi), var(--e2) !important;
+    backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  }
+  .side-head h2, h2, .meta b, .actions .n, .proj b { color: var(--t-ink) !important; text-shadow: none !important; }
+
+  /* S1 · cabecera como barra flotante */
+  body { grid-template-columns: calc(var(--side) + 14px) 1fr; grid-template-rows: auto 1fr; }
+  header { margin: 12px 14px 0; padding: 9px 12px 9px 16px; border-radius: var(--r4); gap: 14px; }
+  header::after { display: none; }
+  .brand { width: calc(var(--side) - 30px); gap: 10px; }
+  .brand .logo { width: 40px; height: 40px; flex: none; filter: drop-shadow(0 3px 6px rgba(0,60,130,.3)); transition: transform .4s var(--spring); }
+  .brand:hover .logo { transform: rotate(-8deg) scale(1.06); }
+  body.busy .brand .logo { animation: breathe 1.6s ease-in-out infinite; }
+  @keyframes breathe { 50% { transform: scale(1.08); filter: drop-shadow(0 0 10px rgba(120,220,255,.9)); } }
+  .brand h1, [data-theme="light"] .brand h1 { font: 600 21px/1 var(--sans) !important; color: var(--t-ink) !important; text-shadow: none !important; text-transform: lowercase; letter-spacing: -.01em; }
+  .brand .motto span, [data-theme="light"] .brand .motto span { color: var(--t-dim) !important; text-shadow: none !important; font-size: 11px; }
+  body.busy .brand .motto i { animation: dotpulse 1s ease-in-out infinite; }
+  body.busy .brand .motto i:nth-of-type(2) { animation-delay: .15s; } body.busy .brand .motto i:nth-of-type(3) { animation-delay: .3s; }
+  @keyframes dotpulse { 50% { transform: scale(1.6); } }
+  [data-theme="light"] header .field { background: rgba(255,255,255,.62); }
+  [data-theme="light"] header .field input { color: var(--t-ink); }
+  [data-theme="light"] header .field input::placeholder, [data-theme="light"] header .field svg { color: var(--t-faint); }
+  [data-theme="light"] .seg { background: rgba(255,255,255,.45); }
+  [data-theme="light"] .seg span { color: var(--t-dim); text-shadow: none; }
+  [data-theme="light"] .hdr-right .btn.ghost.icon, .hdr-right .btn.ghost.icon {
+    width: 36px; height: 36px; color: var(--t-dim); text-shadow: none;
+    background: radial-gradient(circle at 35% 25%, #fff, rgba(232,246,255,.85) 55%, rgba(190,225,248,.85));
+    box-shadow: inset 0 -3px 6px rgba(0,80,160,.12), var(--e1);
+  }
+  [data-theme="dark"] .hdr-right .btn.ghost.icon { color: #fff; background: radial-gradient(circle at 35% 25%, rgba(220,245,255,.6), rgba(80,160,230,.35) 55%, rgba(20,90,170,.5)); }
+  .hdr-right .btn.ghost.icon svg { filter: none; }
+  .hdr-right { gap: 8px; align-items: center; }
+
+  /* S6/B4 · botón Capturar con obturador y progreso adentro */
+  #go { --pct: 0%; min-width: 186px; height: 38px; gap: 9px; font-size: 14px; position: relative; isolation: isolate; }
+  #go svg { width: 18px; height: 18px; transition: transform .5s var(--spring); }
+  #go:hover svg { transform: rotate(60deg); }
+  body.busy #go { background: rgba(255,255,255,.7) !important; color: #6a3d00 !important; text-shadow: none !important; }
+  body.busy #go::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; width: var(--pct); transition: width .4s var(--ease);
+    background: linear-gradient(180deg, #fff6d2, #ffd66a 46%, #f3a626 54%, #ffca55);
+  }
+  body.busy #go svg { animation: turn 1.4s linear infinite; }
+
+  /* S15/B7 · barra de filtros */
+  .toolbar { margin: 12px 18px 6px; border-radius: var(--r3); padding: 9px 12px; gap: 8px; top: 10px; }
+  .chips { padding: 3px; gap: 2px; border-radius: 999px; background: rgba(255,255,255,.4); border: 1.5px solid rgba(255,255,255,.85); box-shadow: inset 0 1px 3px rgba(0,60,120,.16); }
+  .chips:empty { display: none; }
+  .chip, [data-theme="light"] .chip { height: 28px; border: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--t-dim) !important; text-shadow: none !important; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; }
+  .chip::after { display: none; }
+  .chip:hover { background: rgba(255,255,255,.55) !important; }
+  .chip.on, [data-theme="light"] .chip.on { background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.7), transparent 60%), linear-gradient(180deg, #5ec2f6, #1b8fd8) !important; color: #fff !important; box-shadow: inset 0 1px 0 #fff, var(--e1) !important; }
+  .chip em { font-style: normal; font-size: 11px; opacity: .7; }
+  .field.sel { position: relative; padding-right: 30px !important; }
+  .field.sel select { appearance: none; -webkit-appearance: none; color: var(--t-ink); }
+  .field.sel::after { content: ""; position: absolute; right: 13px; top: 50%; width: 7px; height: 7px; margin-top: -6px; border: 2px solid var(--t-dim); border-top: 0; border-left: 0; transform: rotate(45deg); pointer-events: none; }
+  .count { color: var(--t-dim); font-size: 12px; background: rgba(255,255,255,.4); border: 1.5px solid rgba(255,255,255,.85); }
+  .size { gap: 6px; color: var(--t-faint); }
+  .size svg { width: 13px; height: 13px; } .size svg.big { width: 17px; height: 17px; }
+  .field kbd { margin-left: auto; flex: none; }
+  .field:focus-within kbd { display: none; }
+  .clr { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; border: 0; padding: 0;
+    background: rgba(0,60,120,.12); color: var(--t-dim); font-size: 13px; line-height: 1; }
+  .clr:hover { background: var(--brand); color: #fff; }
+  .field:has(input:placeholder-shown) .clr { display: none; }
+  .field:not(:has(input:placeholder-shown)) kbd { display: none; }
+
+  /* S8/B8 · proyectos: el icono es la casilla */
+  aside { margin: 12px 0 14px 14px; border-radius: var(--r4); overflow: hidden; }
+  .proj, [data-theme="light"] .proj { grid-template-columns: 36px 1fr auto !important; gap: 12px; padding: 9px 14px; margin: 2px 8px; border-radius: var(--r2) !important; border: 1.5px solid transparent !important; box-shadow: none !important; transition: background .2s var(--ease), border-color .2s; }
+  .proj .box { display: none; }
+  .proj:hover, [data-theme="light"] .proj:hover { background: rgba(255,255,255,.45) !important; }
+  .proj.on, [data-theme="light"] .proj.on { background: rgba(255,255,255,.78) !important; border-color: #fff !important; box-shadow: var(--e1) !important; }
+  [data-theme="dark"] .proj.on { background: rgba(140,210,255,.22) !important; border-color: rgba(200,240,255,.6) !important; }
+  .proj .ico { width: 36px; height: 36px; position: relative; transition: transform .3s var(--spring), background .2s; }
+  .proj:active .ico { transform: scale(.9); }
+  .proj.on .ico { background: radial-gradient(circle at 35% 28%, #eaffd5, #7ed957 55%, #3fa52a) !important; color: #fff !important; border-color: #eaffd5 !important; box-shadow: 0 0 12px rgba(140,230,100,.6) !important; }
+  .proj .ico::after { content: ""; position: absolute; width: 12px; height: 6px; border: 2.5px solid #fff; border-top: 0; border-right: 0; transform: rotate(-45deg) scale(0); transition: transform .3s var(--spring); margin-top: -3px; }
+  .proj.on .ico svg { opacity: 0; transform: scale(.4); }
+  .proj.on .ico::after { transform: rotate(-45deg) scale(1); }
+  .proj .ico svg { transition: opacity .2s, transform .3s var(--spring); }
+  .proj i { color: var(--t-dim); }
+  .proj .n { color: var(--t-faint); text-align: right; line-height: 1.35; }
+  .proj .n b { display: block; font: 600 12px var(--sans); color: var(--t-dim); }
+  .side-top { padding: 14px 14px 8px; }
+  .side-head h2 em { color: var(--t-faint); }
+  #projects { padding: 2px 0 8px; }
+  .logbox { border-top: 0 !important; position: relative; }
+  .logbox::before, .day::after { content: ""; display: block; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.95), transparent) !important; box-shadow: none !important; }
+  .log { color: var(--t-dim); }
+  .log div { align-items: flex-start; transition: background .15s; }
+  .log div:hover { background: rgba(255,255,255,.45); }
+  .log time { margin-left: auto; padding-left: 8px; font-size: 11px; color: var(--t-faint); flex: none; }
+  .log:empty::after { content: "Aquí aparece lo que va pasando al capturar."; display: block; padding: 6px 8px; color: var(--t-faint); }
+  .log .err span { color: #c23d26; }
+
+  /* S5/S16/B9-B11/B14 · tarjetas */
+  .grid { gap: 20px; }
+  .card { border-radius: var(--r3) !important; cursor: default; content-visibility: auto; contain-intrinsic-size: auto 340px;
+    transition: transform .35s var(--spring), box-shadow .3s var(--ease); }
+  .card:hover { transform: translateY(-5px); box-shadow: var(--glass-hi), 0 0 0 1px #fff, var(--e3) !important; will-change: transform; }
+  .card:focus-visible { outline: none; box-shadow: var(--glass-hi), 0 0 0 3px var(--brand), var(--e2) !important; }
+  .chrome { margin: 7px 7px 0; padding: 4px 8px; gap: 4px; border-radius: 12px 12px 0 0; }
+  .chrome i { width: 7px; height: 7px; }
+  .chrome span { color: var(--t-dim); }
+  .thumb { margin: 0 7px; border-radius: 0 0 12px 12px !important; cursor: zoom-in; }
+  .thumb::after { background: linear-gradient(170deg, rgba(255,255,255,.28), rgba(255,255,255,.06) 30%, transparent 31%), linear-gradient(0deg, rgba(0,40,90,.12), transparent 18%) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.4), inset 0 -10px 20px rgba(0,40,90,.08); }
+  .thumb::before { content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.55) 50%, transparent 80%) -150% 0 / 60% 100% no-repeat; animation: sheen 1.3s ease-in-out infinite; }
+  .thumb:has(img.ld)::before { display: none; }
+  @keyframes sheen { to { background-position: 250% 0; } }
+  .thumb .len { opacity: .85 !important; left: 8px; right: auto; bottom: 8px; background: rgba(8,50,95,.55) !important; }
+  .card:hover .len { opacity: 1 !important; }
+  .thumb .devb { position: absolute; right: 8px; bottom: 8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; z-index: 1;
+    background: rgba(255,255,255,.85); border: 1.5px solid #fff; color: var(--brand); box-shadow: var(--e1); }
+  .thumb .devb svg { width: 14px; height: 14px; }
+  .meta { padding: 10px 14px 12px; gap: 2px; }
+  .meta b { font-size: 14px; }
+  .meta .s { color: var(--t-faint); }
+  .meta .s span:first-child { color: var(--t-dim); }
+  .tag.new, [data-theme="light"] .tag.new { font-size: 0; width: 11px; height: 11px; padding: 0; border-radius: 50%; flex: none;
+    background: radial-gradient(circle at 35% 30%, #fff, #8fe05a 45%, #3fa52a) !important; border: 1px solid #eaffd5; box-shadow: 0 0 10px rgba(130,225,90,.9); animation: glowpulse 2.4s infinite; }
+  .tag.dev { display: none; }
+  .mini.icon, .pick { width: 32px; height: 32px; }
+  .mini { height: 32px; }
+  .hover-act { top: 34px !important; left: 14px; right: 14px; }
+
+  /* A4/B20 · días */
+  .day { position: sticky; top: 74px; z-index: 3; margin: 18px 0 12px; pointer-events: none; }
+  .day > * { pointer-events: auto; }
+  .day > span { font-size: 14px !important; color: var(--t-ink) !important; text-shadow: none !important; background: rgba(255,255,255,.72) !important; backdrop-filter: blur(12px); font-weight: 600; text-transform: none; }
+  .day small { color: #fff !important; font-weight: 600 !important; min-width: 24px; height: 22px; padding: 0 8px; border-radius: 999px; display: grid; place-items: center; background: var(--brand); box-shadow: var(--e1); text-shadow: none !important; }
+  [data-theme="light"] .day { font-size: 14px; }
+  .day .linkbtn { background: rgba(255,255,255,.55) !important; border-radius: 999px; padding: 4px 12px; color: var(--t-dim) !important; text-shadow: none !important; opacity: 0; transition: opacity .2s; }
+  .day:hover .linkbtn, body.picking .day .linkbtn { opacity: 1; }
+
+  /* S11 · dock de selección */
+  .actions { left: calc(50% + var(--side) / 2 + 7px) !important; right: auto !important; transform: translate(-50%, 160%) !important; width: max-content; max-width: calc(100vw - var(--side) - 60px);
+    border-radius: 999px !important; padding: 8px 8px 8px 20px !important; gap: 6px !important; box-shadow: var(--glass-hi), var(--e3) !important; transition: transform .4s var(--spring) !important; }
+  .actions.on { transform: translate(-50%, 0) !important; }
+  .actions .field { width: 180px; }
+  .actions .sp { flex: 0 0 4px; }
+  .actions .btn svg { width: 15px; height: 15px; }
+  .actions .n { font-weight: 600; }
+  .actions .n::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #7ed957 50%, #3fa52a); box-shadow: 0 0 8px rgba(130,225,90,.9); }
+
+  /* S12/A18 · avisos */
+  .toasts { bottom: 24px; right: 24px; }
+  .toast { border-radius: var(--r3) !important; padding: 10px 10px 12px 12px; gap: 10px; min-width: 260px; position: relative; overflow: hidden; cursor: pointer; color: var(--t-ink) !important; animation: tin .35s var(--spring); }
+  .toast::before { display: none; }
+  .toast .ti { width: 26px; height: 26px; border-radius: 50%; flex: none; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px;
+    background: radial-gradient(circle at 35% 28%, #eaffd5, #6fd23a 55%, #3fa52a); box-shadow: 0 0 10px rgba(130,225,90,.6); }
+  .toast.err .ti { background: radial-gradient(circle at 35% 28%, #ffe1d9, #ff8a70 55%, #e0472d); box-shadow: 0 0 10px rgba(255,120,90,.6); }
+  .toast .tx { flex: 1; line-height: 1.35; }
+  .toast .tc { border: 0; background: none; color: var(--t-faint); width: 24px; height: 24px; border-radius: 50%; font-size: 15px; flex: none; }
+  .toast .tc:hover { background: rgba(0,60,120,.1); color: var(--t-ink); }
+  .toast .tb { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: linear-gradient(90deg, #7ed957, #5ec2f6); transform-origin: left; animation: drain linear forwards; }
+  .toast.err .tb { background: linear-gradient(90deg, #ff8a70, #ffd66a); }
+  @keyframes drain { to { transform: scaleX(0); } }
+  .toast.out { animation: tout .25s var(--ease) forwards; }
+  @keyframes tout { to { opacity: 0; transform: translateX(30px); } }
+
+  /* B16/A12/A13 · diálogos */
+  .help, .confirm { background: rgba(6,50,100,.28) !important; backdrop-filter: blur(6px); }
+  .help.open > div, .confirm.open > div { animation: pop .35s var(--spring); }
+  @keyframes pop { from { opacity: 0; transform: scale(.94) translateY(10px); } }
+  .help > div, .confirm > div { border-radius: var(--r4) !important; color: var(--t-ink); }
+  .help > div { width: min(640px, 92vw); padding: 24px 28px; }
+  .help h3 { color: var(--t-ink) !important; text-shadow: none !important; font: 600 20px var(--sans) !important; }
+  .help .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; }
+  .help h4 { font: 600 11px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--t-faint); margin: 12px 0 8px; }
+  .help dl { font-size: 13px; gap: 8px 14px; }
+  .help dd { color: var(--t-dim) !important; }
+  .confirm > div { width: 400px; padding: 24px; text-align: center; }
+  .confirm .cico { width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center; color: #fff;
+    background: radial-gradient(circle at 35% 28%, #ffe1d9, #ff8a70 55%, #e0472d); border: 1.5px solid #fff; box-shadow: 0 0 18px rgba(255,120,90,.5); }
+  .confirm .cico svg { width: 24px; height: 24px; }
+  .confirm b { color: var(--t-ink); font-size: 17px; }
+  .confirm p { color: var(--t-dim) !important; }
+  .confirm .row { justify-content: center; }
+  .confirm .row .btn { min-width: 120px; justify-content: center; }
+
+  /* S14 · vacío */
+  .empty { max-width: 520px; color: #fff; }
+  .empty .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 22px; text-shadow: none; }
+  .empty .steps div { padding: 16px 12px; border-radius: var(--r3); background: var(--glass); border: var(--edge); box-shadow: var(--glass-hi), var(--e2); color: var(--t-ink); font-size: 13px; }
+  .empty .steps b { display: grid; place-items: center; width: 30px; height: 30px; margin: 0 auto 8px; border-radius: 50%; color: #fff;
+    background: radial-gradient(circle at 35% 28%, #fff, #8fdcff 50%, #1b8fd8); border: 1.5px solid #fff; }
+
+  /* A11 · volver arriba */
+  #toTop { position: fixed; right: 26px; bottom: 26px; z-index: 5; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; padding: 0;
+    border: 1.5px solid #fff; color: var(--brand); background: radial-gradient(circle at 35% 25%, #fff, rgba(232,246,255,.9) 55%, rgba(190,225,248,.9));
+    box-shadow: var(--e2); opacity: 0; transform: translateY(20px) scale(.8); pointer-events: none; transition: all .35s var(--spring); }
+  #toTop.on { opacity: 1; transform: none; pointer-events: auto; }
+  #toTop svg { width: 18px; height: 18px; transform: rotate(90deg); }
+  body.busy #toTop, body.picking #toTop { bottom: 100px; }
+
+  /* busydock con porcentaje */
+  .busydock { border-radius: var(--r4); box-shadow: var(--glass-hi), var(--e3); }
+  .busydock small em { font-style: normal; font-weight: 700; color: var(--brand); margin-left: 6px; }
+
+  /* S13/B15/B17 · visor y aviso de versión */
+  .vstage { background: repeating-conic-gradient(rgba(255,255,255,.22) 0 25%, transparent 0 50%) 0 0 / 22px 22px; }
+  .vstrip button { position: relative; }
+  .vstrip button::after { content: attr(data-n); position: absolute; right: 3px; bottom: 2px; font: 600 9.5px var(--sans); color: #fff; padding: 0 4px; border-radius: 6px; background: rgba(8,50,95,.55); }
+  .upd-pop::before { content: ""; position: absolute; top: -7px; right: 30px; width: 12px; height: 12px; transform: rotate(45deg); background: #fff; border-left: 1.5px solid #fff; border-top: 1.5px solid #fff; }
+
+  /* B1/S10 · barras y foco */
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.7) !important; border: 2px solid transparent !important; background-clip: padding-box !important; box-shadow: inset 0 0 0 1px rgba(0,80,160,.12); }
+  :focus-visible { outline: 2px solid #fff !important; outline-offset: 2px; box-shadow: 0 0 0 5px rgba(27,143,216,.55); border-radius: 999px; }
+
+  /* S18 · escena más tranquila */
+  .scene .pixels, .scene .arc, .scene .o3, .scene .o5 { display: none; }
+  .scene .cloud { opacity: .8; }
+  html.away *, html.away *::before, html.away *::after { animation-play-state: paused !important; }
+
+  .vside { background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .vfolder li span { word-break: break-word; }
+  .vstage { background: repeating-conic-gradient(rgba(255,255,255,.12) 0 25%, transparent 0 50%) 0 0 / 22px 22px; }
+  body.picking .toasts, body.busy .toasts { bottom: 96px; }
+  .viewer.open ~ .toasts { bottom: 110px; }
+
+  /* C14 · alto contraste */
+  @media (forced-colors: active) { .card, aside, header, .toolbar, .btn, .chip, .field { border: 1px solid CanvasText !important; } .proj.on { outline: 2px solid Highlight; } }
+  @media (prefers-reduced-motion: reduce) { .scene, .vdecor { display: none !important; } *, *::before { transition-duration: .01s !important; animation-duration: .01s !important; } }
+  @media (max-width: 1100px) { .actions .field { display: none; } .brand .motto { display: none; } }
+  @media (max-width: 900px) { .toolbar { flex-wrap: wrap; } .toolbar .field { width: 100%; } .toolbar .sp { display: none; } }
 </style>
 </head>
 <body>
@@ -1013,6 +1272,11 @@
   <symbol id="i-tab" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M11 18h2" stroke-linecap="round"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2" stroke-linecap="round"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+  <symbol id="i-shutter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.3 3.3 9 12M20.6 9.5 10.2 9.5M18.6 18.2 13.4 9.2M9.7 20.7 15 12M3.4 14.5h10.4M5.4 5.8l5.2 9"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-zip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6Z"/><path d="M11 3v2h2v2h-2v2h2v2h-2v3"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/></symbol>
 </svg>
 
 <div class="vdecor scene" aria-hidden="true">
@@ -1033,21 +1297,15 @@
 </div>
 <header>
   <div class="brand">
-    <!-- los ojos de la araña lince: dos grandes al frente, seis pequeños alrededor -->
-    <svg class="eyes" width="34" height="28" viewBox="0 0 34 28" aria-hidden="true">
-      <circle cx="4" cy="6" r="2"/><circle cx="30" cy="6" r="2"/>
-      <circle cx="9" cy="3" r="1.6"/><circle cx="25" cy="3" r="1.6"/>
-      <circle class="big" cx="12" cy="15" r="5"/><circle class="big" cx="22" cy="15" r="5"/>
-      <circle cx="7" cy="24" r="1.6"/><circle cx="27" cy="24" r="1.6"/>
-    </svg>
-    <div><h1>Oxyopes</h1><small>capturas de página completa</small>
+    <img class="logo" src="/icon.png" alt="">
+    <div><h1>oxyopes</h1>
       <div class="motto"><span>capturar. mirar. compartir.</span><i style="background:#3b9cf0"></i><i style="background:#7ed957"></i><i style="background:#e8f7ff"></i></div></div>
   </div>
 
   <div class="bar">
     <div class="seg" id="vps" title="Tamaños de pantalla a capturar"></div>
-    <label class="field url"><svg><use href="#i-link"/></svg><input id="url" placeholder="…o una URL, carpeta o archivo .html" spellcheck="false"></label>
-    <button class="btn primary" id="go">Capturar</button>
+    <label class="field url"><svg><use href="#i-link"/></svg><input id="url" placeholder="URL, carpeta o .html — ej. localhost:3000" spellcheck="false"><button class="clr" type="button" aria-label="Vaciar">×</button></label>
+    <button class="btn primary" id="go"><svg><use href="#i-shutter"/></svg><span>Capturar</span></button>
   </div>
   <div class="hdr-right">
     <div class="upd" id="upd">
@@ -1060,8 +1318,8 @@
         <div class="row"><button class="btn ghost" id="updLater">luego</button><button class="btn primary" id="updGo">Actualizar y reiniciar</button></div>
       </div>
     </div>
-    <button class="btn ghost icon qmark" id="help" title="Ayuda y atajos (?)">?</button>
-    <button class="btn ghost icon" id="theme" title="Tema claro / oscuro"><svg><use href="#i-sun"/></svg></button>
+    <button class="btn ghost icon qmark" id="help" title="Ayuda y atajos (?)" aria-label="Ayuda y atajos">?</button>
+    <button class="btn ghost icon" id="theme" title="Tema claro / oscuro" aria-label="Cambiar tema"><svg><use href="#i-sun"/></svg></button>
   </div>
   <div class="progress"><div></div></div>
 </header>
@@ -1069,26 +1327,27 @@
 <aside>
   <div class="side-top">
     <div class="side-head"><h2>Proyectos<em id="projN"></em></h2><button class="linkbtn" id="allProj">todos</button></div>
-    <label class="field"><svg><use href="#i-search"/></svg><input id="projQ" placeholder="Buscar proyecto" spellcheck="false"></label>
+    <label class="field"><svg><use href="#i-search"/></svg><input id="projQ" placeholder="Buscar proyecto" spellcheck="false"><button class="clr" type="button" aria-label="Vaciar">×</button></label>
   </div>
   <div id="projects"></div>
   <div class="logbox">
     <div class="side-head"><h2>Actividad</h2><button class="linkbtn" id="clearLog">limpiar</button></div>
-    <div class="log" id="log"><div class="note"><span>Aquí verás el progreso.</span></div></div>
+    <div class="log" id="log"></div>
   </div>
 </aside>
 
 <main id="main">
   <div class="toolbar">
-    <label class="field"><svg><use href="#i-search"/></svg><input id="q" placeholder="buscar capturas" spellcheck="false"></label>
+    <label class="field"><svg><use href="#i-search"/></svg><input id="q" placeholder="buscar capturas" spellcheck="false"><button class="clr" type="button" aria-label="Vaciar">×</button><kbd>/</kbd></label>
     <label class="field sel" id="fProjBox"><select id="fProj" title="Filtrar por proyecto"></select></label>
     <div class="chips" id="fVp"></div>
     <div class="sp"></div>
     <span class="count" id="count"></span>
-    <label class="size" title="Tamaño de las miniaturas"><svg width="14" height="14"><use href="#i-fit"/></svg><input type="range" id="size" min="160" max="420" step="10"></label>
-    <button class="btn ghost icon" id="reload" title="Recargar galería"><svg><use href="#i-refresh"/></svg></button>
+    <label class="size" title="Tamaño de las miniaturas"><svg><use href="#i-grid"/></svg><input type="range" id="size" min="160" max="420" step="10" aria-label="Tamaño de las miniaturas"><svg class="big"><use href="#i-grid"/></svg></label>
+    <button class="btn ghost icon" id="reload" title="Recargar galería" aria-label="Recargar galería"><svg><use href="#i-refresh"/></svg></button>
   </div>
   <div id="gallery"></div>
+  <button id="toTop" title="Volver arriba" aria-label="Volver arriba"><svg><use href="#i-l"/></svg></button>
 </main>
 
 <div class="viewer" id="viewer">
@@ -1133,16 +1392,16 @@
   <section class="vwin">
     <div class="vwin-bar">
       <span class="vwin-title" id="vfile"></span>
-      <span class="vwin-ctl"><b></b><b></b><button id="vclose" title="Cerrar (Esc)"><svg><use href="#i-x"/></svg></button></span>
+      <span class="vwin-ctl"><b></b><b></b><button id="vclose" title="Cerrar (Esc)" aria-label="Cerrar visor"><svg><use href="#i-x"/></svg></button></span>
     </div>
     <div class="vstage" id="vstage"><img id="vimg" alt=""></div>
   </section>
 
   <footer class="vdock">
     <div class="vplayer">
-      <button class="vround" id="vprev" title="Anterior (←)"><svg><use href="#i-l"/></svg></button>
+      <button class="vround" id="vprev" title="Anterior (←)" aria-label="Anterior"><svg><use href="#i-l"/></svg></button>
       <div class="vorb"><span id="vpos"></span></div>
-      <button class="vround" id="vnext" title="Siguiente (→)"><svg><use href="#i-r"/></svg></button>
+      <button class="vround" id="vnext" title="Siguiente (→)" aria-label="Siguiente"><svg><use href="#i-r"/></svg></button>
     </div>
     <div class="vload"><small id="vloadtxt">recorriendo capturas…</small><div class="vsegs" id="vsegs"></div></div>
     <div class="vstrip" id="vstrip"></div>
@@ -1153,32 +1412,44 @@
   <span class="n" id="selN"></span>
   <label class="field"><input id="packTitle" placeholder="Título del paquete" spellcheck="false"></label>
   <button class="btn" id="aCopy" title="Una captura se copia tal cual; varias, como hoja de contacto"><svg><use href="#i-copy"/></svg>Copiar</button>
-  <button class="btn" id="aSheet">Hoja de contacto</button>
-  <button class="btn" id="aZip">ZIP</button>
-  <button class="btn primary" id="aHtml" title="Un solo .html con todo adentro, se abre con doble clic">Página para compartir</button>
+  <button class="btn" id="aSheet"><svg><use href="#i-grid"/></svg>Hoja de contacto</button>
+  <button class="btn" id="aZip"><svg><use href="#i-zip"/></svg>ZIP</button>
+  <button class="btn primary" id="aHtml" title="Un solo .html con todo adentro, se abre con doble clic"><svg><use href="#i-share"/></svg>Página para compartir</button>
   <div class="sp"></div>
-  <button class="btn icon danger" id="aDel" title="Borrar seleccionadas (Supr)"><svg><use href="#i-trash"/></svg></button>
+  <button class="btn icon danger" id="aDel" title="Borrar seleccionadas (Supr)" aria-label="Borrar seleccionadas"><svg><use href="#i-trash"/></svg></button>
   <button class="btn ghost" id="aClear">Quitar selección <kbd>Esc</kbd></button>
 </div>
 
-<div class="help" id="helpBox"><div>
+<div class="help" id="helpBox"><div role="dialog" aria-modal="true" aria-label="Atajos">
   <h3>Atajos</h3>
-  <dl>
-    <dt><kbd>Enter</kbd></dt><dd>Capturar (desde la URL)</dd>
-    <dt><kbd>/</kbd></dt><dd>Filtrar capturas</dd>
-    <dt><kbd>Ctrl</kbd> + clic</dt><dd>Seleccionar captura</dd>
-    <dt><kbd>Shift</kbd> + clic</dt><dd>Seleccionar un rango</dd>
-    <dt><kbd>Ctrl</kbd> <kbd>A</kbd></dt><dd>Seleccionar todo lo visible</dd>
-    <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Anterior / siguiente en el visor</dd>
-    <dt><kbd>F</kbd></dt><dd>Visor: ajustar / tamaño real</dd>
-    <dt><kbd>Espacio</kbd></dt><dd>Visor: seleccionar la actual</dd>
-    <dt><kbd>Ctrl</kbd> <kbd>C</kbd></dt><dd>Visor: copiar imagen</dd>
-    <dt><kbd>Supr</kbd></dt><dd>Borrar la actual o las seleccionadas</dd>
-    <dt><kbd>Esc</kbd></dt><dd>Cerrar / quitar selección</dd>
-  </dl>
+  <div class="cols">
+    <div><h4>Galería</h4><dl>
+      <dt><kbd>Enter</kbd></dt><dd>Capturar (desde la URL)</dd>
+      <dt><kbd>/</kbd></dt><dd>Buscar capturas</dd>
+      <dt><kbd>Tab</kbd></dt><dd>Moverse entre tarjetas; <kbd>Enter</kbd> abre</dd>
+      <dt>doble clic</dt><dd>En un proyecto: marcar solo ese</dd>
+    </dl>
+    <h4>Selección</h4><dl>
+      <dt><kbd>Ctrl</kbd> + clic</dt><dd>Seleccionar captura</dd>
+      <dt><kbd>Shift</kbd> + clic</dt><dd>Seleccionar un rango</dd>
+      <dt><kbd>Ctrl</kbd> <kbd>A</kbd></dt><dd>Todo lo visible</dd>
+      <dt><kbd>Supr</kbd></dt><dd>Borrar seleccionadas</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Quitar selección</dd>
+    </dl></div>
+    <div><h4>Visor</h4><dl>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Anterior / siguiente</dd>
+      <dt><kbd>Inicio</kbd> <kbd>Fin</kbd></dt><dd>Primera / última</dd>
+      <dt><kbd>F</kbd></dt><dd>Ajustar / tamaño real</dd>
+      <dt><kbd>Espacio</kbd></dt><dd>Seleccionar la actual</dd>
+      <dt><kbd>Ctrl</kbd> <kbd>C</kbd></dt><dd>Copiar imagen</dd>
+      <dt><kbd>Supr</kbd></dt><dd>Borrar la actual</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Cerrar</dd>
+    </dl></div>
+  </div>
   <p class="ver" id="ver"></p>
 </div></div>
-<div class="confirm" id="confirm"><div>
+<div class="confirm" id="confirm"><div role="alertdialog" aria-modal="true" aria-labelledby="cTitle">
+  <div class="cico"><svg><use href="#i-warn"/></svg></div>
   <b id="cTitle"></b><p id="cText"></p>
   <div class="row"><button class="btn" id="cNo">Cancelar</button><button class="btn red" id="cYes">Borrar</button></div>
 </div></div>
@@ -1199,7 +1470,7 @@ const state = {
   selected: new Set(store.get("projects", [])),
   fresh: new Set(), picked: new Set(), since: 0,
   items: [], shown: [], current: -1, anchor: null,
-  fProj: null, fVp: null, q: "", viewports: {},
+  fProj: store.get("fProj", null), fVp: store.get("fVp", null), q: store.get("q", ""), viewports: {},
 };
 
 async function api(path, body) {
@@ -1211,9 +1482,14 @@ async function api(path, body) {
 
 function toast(msg, ok) {
   const t = document.createElement("div");
-  t.className = "toast" + (ok ? "" : " err"); t.textContent = msg;
+  const ms = ok ? 3200 : 6500;
+  t.className = "toast" + (ok ? "" : " err"); t.setAttribute("role", ok ? "status" : "alert");
+  t.innerHTML = `<span class="ti">${ok ? "✓" : "!"}</span><span class="tx"></span><button class="tc" aria-label="Cerrar aviso">×</button><i class="tb" style="animation-duration:${ms}ms"></i>`;
+  t.querySelector(".tx").textContent = msg;
+  const bye = () => { t.classList.add("out"); setTimeout(() => t.remove(), 250); };
+  t.onclick = bye;
   $("#toasts").append(t);
-  setTimeout(() => t.remove(), ok ? 3200 : 6000);
+  setTimeout(bye, ms);
 }
 
 /* ---------- tema y tamaño ---------- */
@@ -1252,14 +1528,23 @@ async function loadProjects() {
       <div class="box"></div>
       <span class="ico ${p.mode}"><svg><use href="#i-${p.mode === "url" ? "globe" : p.mode === "dir" ? "leaf" : "gear"}"/></svg></span>
       <div><b>${esc(p.name)}</b><i>${esc(projSub(p))}</i></div>
-      <div><div class="n">${p.routes.length} ruta${p.routes.length > 1 ? "s" : ""}</div></div>
+      <div class="n"><b data-c="${esc(p.name)}"></b>${p.routes.length} ruta${p.routes.length > 1 ? "s" : ""}</div>
     </div>`).join("") || `<div class="log"><div class="note"><span>Sin proyectos en oxyopes.toml</span></div></div>`;
 
   $$(".proj").forEach(el => {
     el.onclick = () => toggleProj(el);
+    el.ondblclick = () => {
+      state.selected = new Set([el.dataset.name]);
+      $$(".proj").forEach(p => p.classList.toggle("on", p === el));
+      store.set("projects", [...state.selected]); syncGo();
+    };
     el.onkeydown = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggleProj(el); } };
   });
-  syncGo();
+  syncGo(); syncProjCounts();
+}
+function syncProjCounts() {
+  const c = {}; state.items.forEach(i => c[i.project] = (c[i.project] || 0) + 1);
+  $$(".proj .n b").forEach(b => { const k = c[b.dataset.c] || 0; b.textContent = k ? `${k} captura${k > 1 ? "s" : ""}` : ""; });
 }
 function toggleProj(el) {
   const n = el.dataset.name;
@@ -1270,8 +1555,10 @@ function toggleProj(el) {
 function syncGo() {
   if (document.body.classList.contains("busy")) return;
   const n = state.selected.size, url = $("#url").value.trim();
-  $("#go").textContent = url ? "Capturar URL" : n ? `Capturar ${n} proyecto${n === 1 ? "" : "s"}` : "Capturar";
-  $("#allProj").textContent = n && n === $$(".proj").length ? "ninguno" : "todos";
+  $("#go span").textContent = url ? "Capturar URL" : n ? `Capturar ${n} proyecto${n === 1 ? "" : "s"}` : "Capturar";
+  const tot = $$(".proj").length;
+  $("#allProj").textContent = n && n === tot ? "ninguno" : "todos";
+  $("#projN").textContent = tot ? (n ? `${n} de ${tot}` : tot) : "";
 }
 $("#allProj").onclick = () => {
   const vis = $$(".proj").filter(p => p.style.display !== "none");
@@ -1326,14 +1613,15 @@ window.addEventListener("focus", watchFolder);
 
 function chips(el, values, cur, set, all) {
   el.innerHTML = values.length > 1 ? [`<button class="chip ${cur == null ? "on" : ""}" data-v="">${all}</button>`,
-    ...values.map(v => `<button class="chip ${cur === v ? "on" : ""}" data-v="${esc(v)}">${esc(vpLabel(projLabel(v)))}</button>`)].join("") : "";
+    ...values.map(v => `<button class="chip ${cur === v ? "on" : ""}" data-v="${esc(v)}">${esc(vpLabel(projLabel(v)))}<em>${state.items.filter(i => i.vp === v).length}</em></button>`)].join("") : "";
   el.querySelectorAll(".chip").forEach(c => c.onclick = () => { set(c.dataset.v || null); renderFilters(); render(); });
 }
 function renderFilters() {
   const projs = [...new Set(state.items.map(i => i.project))].sort();
   const vps = [...new Set(state.items.map(i => i.vp).filter(Boolean))];
-  if (!projs.includes(state.fProj)) state.fProj = null;
-  if (!vps.includes(state.fVp)) state.fVp = null;
+  if (state.items.length && !projs.includes(state.fProj)) state.fProj = null;
+  if (state.items.length && !vps.includes(state.fVp)) state.fVp = null;
+  store.set("fProj", state.fProj); store.set("fVp", state.fVp);
   $("#fProjBox").style.display = projs.length > 1 ? "" : "none";
   $("#fProjBox").classList.toggle("on", !!state.fProj);
   $("#fProj").innerHTML = `<option value="">Todos los proyectos</option>` +
@@ -1369,7 +1657,8 @@ function render() {
         <path d="M62 40 C40 40 26 26 24 8 C46 10 60 22 62 40 Z" fill="#6fd23a"/><path d="M64 32 C70 14 88 4 108 6 C104 26 86 36 64 32 Z" fill="#8fe05a"/>
         <ellipse cx="40" cy="20" rx="3" ry="2" fill="#fff" opacity=".8"/><ellipse cx="92" cy="14" rx="3" ry="2" fill="#fff" opacity=".8"/>
         <ellipse cx="60" cy="78" rx="34" ry="5" fill="#4fbf2c" opacity=".55"/></svg></div>
-      <p>nada a la vista todavía.</p>Marca uno o más proyectos a la izquierda, o pega una URL arriba, y dale a <b>Capturar</b>.
+      <p>nada a la vista todavía.</p>
+      <div class="steps"><div><b>1</b>Marca proyectos a la izquierda o pega una URL</div><div><b>2</b>Elige escritorio, tablet o móvil</div><div><b>3</b>Dale a <strong>Capturar</strong></div></div>
       <div class="keys"><span><kbd>?</kbd> ver todos los atajos</span></div></div>`;
     return;
   }
@@ -1383,16 +1672,16 @@ function render() {
     <div class="day"><span>${esc(fmtDay(day))}</span><small>${list.length}</small><button class="linkbtn" data-day="${esc(day)}">seleccionar día</button></div>
     <div class="grid">${list.map(([it, idx]) => `
       <div class="card ${state.fresh.has(it.file) ? "fresh" : ""} ${state.picked.has(it.file) ? "sel" : ""} ${it.vp === "mobile" ? "mob" : ""} ${seen && seen.has(it.file) ? "" : "enter"}"
-           data-file="${esc(it.file)}" data-i="${idx}" data-day="${esc(day)}" style="animation-delay:${seen ? 0 : Math.min(idx, 20) * 18}ms">
+           data-file="${esc(it.file)}" data-i="${idx}" data-day="${esc(day)}" tabindex="0" aria-label="${esc(projLabel(it.project) + ", " + pretty(it.route) + ", " + vpLabel(it.vp || ""))}" style="animation-delay:${seen ? 0 : Math.min(idx, 20) * 18}ms">
         <div class="hover-act"><button class="pick" title="Seleccionar (Ctrl+clic)"></button><span class="r">
           <button class="mini" data-a="copy" title="Copiar imagen">copiar</button>
-          <button class="mini icon" data-a="folder" title="Mostrar en la carpeta"><svg><use href="#i-folder"/></svg></button>
-          <button class="mini icon danger" data-a="del" title="Borrar"><svg><use href="#i-trash"/></svg></button></span></div>
+          <button class="mini icon" data-a="folder" title="Mostrar en la carpeta" aria-label="Mostrar en la carpeta"><svg><use href="#i-folder"/></svg></button>
+          <button class="mini icon danger" data-a="del" title="Borrar" aria-label="Borrar"><svg><use href="#i-trash"/></svg></button></span></div>
         <div class="chrome"><i></i><i></i><i></i><span>${esc(it.route === "index" ? "/" : "/" + it.route)}</span></div>
-        <div class="thumb"><img loading="lazy" decoding="async" src="${src(it)}" alt=""><span class="len"></span></div>
+        <div class="thumb"><img loading="lazy" decoding="async" ${idx > 11 ? 'fetchpriority="low"' : ""} src="${src(it)}" alt="${esc(projLabel(it.project) + " " + pretty(it.route))}"><span class="len"></span>${it.vp ? `<span class="devb" title="${esc(vpLabel(it.vp))}"><svg><use href="#${vpIcon(it.vp)}"/></svg></span>` : ""}</div>
         <div class="meta">
           <div class="t"><b>${esc(pretty(it.route))}</b>${state.fresh.has(it.file) ? `<span class="tag new">nueva</span>` : ""}${it.vp ? `<span class="tag dev" title="${esc(vpLabel(it.vp))}"><svg><use href="#${vpIcon(it.vp)}"/></svg></span>` : ""}</div>
-          <div class="s"><span>${esc(projLabel(it.project))}</span><span>${fmtTime(it.mtime)}</span><span>${fmtKb(it.kb)}</span></div>
+          <div class="s"><span>${esc(projLabel(it.project))}</span><span title="${fmtTime(it.mtime)}">${fmtRel(it.mtime)}</span><span>${fmtKb(it.kb)}</span></div>
         </div>
       </div>`).join("")}</div>`).join("");
   $("#main").scrollTop = prevScroll;
@@ -1401,7 +1690,15 @@ function render() {
     const done = () => { img.classList.add("ld"); measure(img); };
     img.complete && img.naturalWidth ? done() : img.addEventListener("load", done, { once: true });
   });
-  $$(".card").forEach(c => c.onclick = e => onCard(e, c));
+  $$(".card").forEach(c => {
+    c.onclick = e => onCard(e, c);
+    c.onkeydown = e => {
+      if (e.target !== c) return;
+      if (e.key === "Enter") { e.preventDefault(); openViewer(+c.dataset.i); }
+      else if (e.key === " ") { e.preventDefault(); state.anchor = +c.dataset.i; togglePick(c.dataset.file); }
+    };
+  });
+  syncProjCounts();
   $$(".day button").forEach(b => b.onclick = () => {
     const files = $$(`.card[data-day="${CSS.escape(b.dataset.day)}"]`).map(c => c.dataset.file);
     const all = files.every(f => state.picked.has(f));
@@ -1440,6 +1737,13 @@ function onCard(e, c) {
 }
 
 const fmtKb = kb => kb > 1024 ? (kb / 1024).toFixed(1) + " MB" : kb + " KB";
+function fmtRel(t) {
+  const m = Math.round((Date.now() / 1000 - t) / 60);
+  if (m < 1) return "hace un momento";
+  if (m < 60) return `hace ${m} min`;
+  if (m < 360) return `hace ${Math.round(m / 60)} h`;
+  return fmtTime(t);
+}
 const fmtTime = t => new Date(t * 1000).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" });
 function fmtDay(d) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
@@ -1452,7 +1756,12 @@ function fmtDay(d) {
 }
 
 let qT;
-$("#q").oninput = e => { clearTimeout(qT); qT = setTimeout(() => { state.q = e.target.value.trim(); render(); }, 120); };
+$("#q").value = state.q;
+$("#q").oninput = e => { clearTimeout(qT); qT = setTimeout(() => { state.q = e.target.value.trim(); store.set("q", state.q); render(); }, 120); };
+$$(".field .clr").forEach(b => b.onclick = () => { const i = b.parentElement.querySelector("input"); i.value = ""; i.dispatchEvent(new Event("input")); i.focus(); });
+$("#main").addEventListener("scroll", () => $("#toTop").classList.toggle("on", $("#main").scrollTop > 700), { passive: true });
+$("#toTop").onclick = () => $("#main").scrollTo({ top: 0, behavior: "smooth" });
+document.addEventListener("visibilitychange", () => document.documentElement.classList.toggle("away", document.hidden));
 $("#reload").onclick = () => { loadProjects(); loadGallery(); };
 
 /* ---------- selección ---------- */
@@ -1574,7 +1883,7 @@ function openViewer(i) {
   $("#vsegs").innerHTML = Array.from({ length: SEG }, (_, k) => `<i class="${k < lit ? "on" : ""}"></i>`).join("");
   $("#vloadtxt").textContent = i === n - 1 ? "fin del recorrido ✓" : "recorriendo capturas…";
   const a = Math.max(0, Math.min(i - 6, n - 13)), strip = state.shown.slice(a, a + 13);
-  $("#vstrip").innerHTML = strip.map((x, k) => `<button class="${a + k === i ? "on" : ""}" data-i="${a + k}" title="${esc(x.project + " / " + pretty(x.route))}"><img src="${src(x)}" alt="" loading="lazy"></button>`).join("");
+  $("#vstrip").innerHTML = strip.map((x, k) => `<button class="${a + k === i ? "on" : ""}" data-i="${a + k}" data-n="${a + k + 1}" title="${esc(x.project + " / " + pretty(x.route))}"><img src="${src(x)}" alt="" loading="lazy"></button>`).join("");
   $$("#vstrip button").forEach(b => b.onclick = () => openViewer(+b.dataset.i));
   $("#vstrip button.on")?.scrollIntoView({ inline: "center", block: "nearest" });
   viewer.classList.add("open"); $("#vstage").scrollTop = 0;
@@ -1612,12 +1921,15 @@ document.addEventListener("keydown", e => {
     if (e.key === "Escape") closeViewer();
     else if (e.key === "ArrowLeft") step(-1);
     else if (e.key === "ArrowRight") step(1);
+    else if (e.key === "Home") openViewer(0);
+    else if (e.key === "End") openViewer(state.shown.length - 1);
     else if (e.key === " ") { e.preventDefault(); $("#vpick").click(); }
     else if (e.key.toLowerCase() === "f" && !e.ctrlKey) $("#vfit").click();
     else if ((e.ctrlKey || e.metaKey) && e.key === "c") copyOne(state.shown[state.current]);
     else if (e.key === "Delete") $("#vdel").click();
     return;
   }
+  if (e.key === "Escape" && $("#upd").classList.contains("open")) return $("#upd").classList.remove("open");
   if (typing) { if (e.key === "Escape") document.activeElement.blur(); return; }
   if (e.key === "/") { e.preventDefault(); $("#q").focus(); }
   else if (e.key === "?") $("#helpBox").classList.add("open");
@@ -1654,7 +1966,8 @@ function log(e) {
     d.className = "err"; s.textContent = friendlyErr(e.error); d.title = e.error;
   } else return;
   d.title ||= s.textContent;
-  d.append(s); $("#log").prepend(d);
+  const tm = document.createElement("time"); tm.textContent = new Date().toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" });
+  d.append(s, tm); $("#log").prepend(d);
 }
 $("#clearLog").onclick = () => $("#log").innerHTML = "";
 
@@ -1671,8 +1984,13 @@ async function poll() {
   if (j.total) {
     const SEG = 16, lit = Math.round(j.done / j.total * SEG);
     $("#busySegs").innerHTML = Array.from({ length: SEG }, (_, k) => `<i class="${k < lit ? "on" : ""}"></i>`).join("");
-    $(".progress div").style.width = `${Math.max(4, j.done / j.total * 100)}%`;
-    if (!j.cancel) $("#go").textContent = `Cancelar · ${j.done}/${j.total}`;
+    const pct = Math.round(j.done / j.total * 100);
+    $(".progress div").style.width = `${Math.max(4, pct)}%`;
+    $("#go").style.setProperty("--pct", pct + "%");
+    if (!$("#busyTxt em")) $("#busyTxt").insertAdjacentHTML("beforeend", "<em></em>");
+    $("#busyTxt em").textContent = pct + "%";
+    document.title = `(${j.done}/${j.total}) Oxyopes`;
+    if (!j.cancel) $("#go span").textContent = `Cancelar · ${j.done}/${j.total}`;
   }
   if (j.events.some(e => e.type === "done")) { clearTimeout(state.gT); state.gT = setTimeout(loadGallery, 350); }
   if (j.running) setTimeout(poll, 600);
@@ -1681,6 +1999,7 @@ async function poll() {
 
 function finish() {
   document.body.classList.remove("busy");
+  document.title = "Oxyopes"; $("#go").style.setProperty("--pct", "0%");
   $("#busyTxt").textContent = "preparando…"; $("#busySegs").innerHTML = "";
   $("#go").disabled = false; syncGo();
   const ok = $$("#log .ok").length, bad = $$("#log .err").length;
@@ -1691,7 +2010,7 @@ function finish() {
 
 $("#go").onclick = async () => {
   if (document.body.classList.contains("busy")) {
-    $("#go").textContent = "Cancelando…"; $("#go").disabled = true;
+    $("#go span").textContent = "Cancelando…"; $("#go").disabled = true;
     return api("/api/cancel", {}).catch(e => toast(e.message));
   }
   const url = $("#url").value.trim();
@@ -1705,7 +2024,7 @@ $("#go").onclick = async () => {
   state.since = 0; state.fresh.clear(); $("#log").innerHTML = "";
   state.fProj = null; state.fVp = null;
   document.body.classList.add("busy");
-  $("#go").textContent = "Cancelar";
+  $("#go span").textContent = "Cancelar";
   $(".progress div").style.width = "4%";
   poll();
 };
@@ -1720,7 +2039,7 @@ loadGallery();
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const aq = $("#aquarium");
   function bubble() {
-    if (document.hidden) return;
+    if (document.hidden || aq.querySelectorAll(".bubble").length > 8) return;
     const b = document.createElement("div"), s = 10 + Math.random() * 34;
     b.className = "bubble";
     Object.assign(b.style, { width: s + "px", height: s + "px", left: Math.random() * 100 + "%",
@@ -1745,7 +2064,7 @@ loadGallery();
     aq.append(f); f.onanimationend = () => f.remove();
   }
   for (let i = 0; i < 4; i++) setTimeout(bubble, i * 900);
-  setInterval(bubble, 2600);
+  setInterval(bubble, 3800);
   setTimeout(fish, 4000);
   setInterval(() => Math.random() < .5 && fish(), 22000);
 })();
@@ -1790,7 +2109,7 @@ $("#updGo").onclick = async () => {
 setTimeout(() => checkUpdate(true), 2500);
 setInterval(checkUpdate, 5 * 60e3);
 // Si quedó una captura corriendo (p. ej. se recargó la ventana), retomar el progreso
-api("/api/job?since=0").then(j => { if (j.running) { document.body.classList.add("busy"); $("#go").textContent = "Cancelar"; poll(); } }).catch(() => {});
+api("/api/job?since=0").then(j => { if (j.running) { document.body.classList.add("busy"); $("#go span").textContent = "Cancelar"; poll(); } }).catch(() => {});
 </script>
 </body>
 </html>
