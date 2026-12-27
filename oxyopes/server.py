@@ -10,10 +10,10 @@ import webbrowser
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 import sys
 
-from . import capture, pack, update
+from . import capture, docs, pack, update
 from .config import ConfigError, load
 
 UI = Path(__file__).parent / "ui" / "index.html"
@@ -92,6 +92,94 @@ def make_handler(state: State):
         def _cfg(self):
             return load(state.cfg_path)
 
+        # ---------- documentación: los repos viven junto a la carpeta de oxyopes
+        def _root(self) -> Path:
+            return Path(state.cfg_path).resolve().parent.parent
+
+        def _repo(self, name: str) -> Path:
+            root = self._root()
+            d = (root / (name or "")).resolve()
+            if d.parent != root or not d.is_dir():
+                raise ValueError(f"No encuentro el repo {name}")
+            return d
+
+        def _inrepo(self, d: Path, rel: str) -> Path:
+            f = (d / (rel or "")).resolve()
+            if not f.is_relative_to(d) or f == d:
+                raise ValueError("Ruta fuera del repo")
+            return f
+
+        def _shots_for(self, names: list[str]) -> list[Path]:
+            out = self._cfg().out
+            res = []
+            for rel in names:
+                f = (out / rel).resolve()
+                if f.is_relative_to(out) and f.is_file():
+                    res.append(f)
+            return res
+
+        def _docs_get(self, path: str, q: dict):
+            try:
+                if path == "/api/docs/repos":
+                    return self._json({"root": str(self._root()), "kinds": docs.kinds_info(),
+                                       "docs": {k: list(v) for k, v in docs.DOCS.items()},
+                                       "repos": docs.repos(self._root())})
+                d = self._repo(q.get("name", ""))
+                if path == "/api/docs/repo":
+                    return self._json({"name": d.name, "kind": docs.detect(d), "files": docs.files(d),
+                                       "tree": docs.tree(d), "desc": docs.describe(d), "git": (d / ".git").exists()})
+                if path == "/api/docs/file":
+                    f = self._inrepo(d, q.get("path", "README.md"))
+                    return self._json({"path": q.get("path"), "exists": f.is_file(),
+                                       "content": f.read_text(encoding="utf-8", errors="replace") if f.is_file() else ""})
+            except ValueError as e:
+                return self._json({"error": str(e)}, 400)
+            self.send_error(404)
+
+        def _docs_post(self, path: str, body: dict):
+            try:
+                if path == "/api/docs/new":
+                    d = docs.scaffold(self._root(), body.get("name", ""), body.get("kind", ""), body.get("desc", ""))
+                    return self._json({"ok": True, "name": d.name})
+                d = self._repo(body.get("name", ""))
+                if path == "/api/docs/template":
+                    kind = body.get("kind") or docs.detect(d)
+                    md = self._shot_md(d, body.get("shots", []))
+                    doc = body.get("doc", "readme")
+                    return self._json({"path": docs.DOCS[doc][1], "content": docs.render(doc, docs.context(d, kind, md))})
+                if path == "/api/docs/shots":
+                    return self._json({"md": self._shot_md(d, body.get("shots", []))})
+                if path == "/api/docs/save":
+                    rel = body.get("path") or "README.md"
+                    if not rel.lower().endswith((".md", ".txt")):
+                        raise ValueError("Solo se guardan documentos .md")
+                    f = self._inrepo(d, rel)
+                    f.parent.mkdir(parents=True, exist_ok=True)
+                    if f.is_file():  # copia de seguridad de la versión anterior
+                        bak = Path(state.cfg_path).resolve().parent / ".respaldos" / d.name / rel
+                        bak.parent.mkdir(parents=True, exist_ok=True)
+                        bak.write_bytes(f.read_bytes())
+                    f.write_text(body.get("content", ""), encoding="utf-8", newline="\n")
+                    return self._json({"ok": True, "path": rel})
+                if path == "/api/docs/reveal":
+                    rel = body.get("path")
+                    reveal(self._inrepo(d, rel) if rel and self._inrepo(d, rel).exists() else d)
+                    return self._json({"ok": True})
+            except (ValueError, KeyError) as e:
+                return self._json({"error": str(e).strip("'")}, 400)
+            self.send_error(404)
+
+        def _shot_md(self, d: Path, names: list[str]) -> str:
+            lines = []
+            for f in self._shots_for(names):
+                rel = f.relative_to(self._cfg().out)
+                label = f"{rel.parts[0]}-{f.stem}"
+                to = docs.copy_shot(d, f, label)
+                route, _, vp = f.stem.rpartition("@")
+                alt = f"{d.name} · {(route or f.stem).replace('index', 'inicio')}" + (f" ({vp})" if vp else "")
+                lines.append(f"![{alt}]({to})")
+            return "\n".join(lines)
+
         def do_GET(self):
             path = urlparse(self.path).path
             state.seen = time.monotonic()
@@ -132,6 +220,24 @@ def make_handler(state: State):
                     self._json({"running": state.running, "events": state.events[since:],
                                 "next": len(state.events), "done": state.done, "total": state.total,
                                 "cancel": state.cancel})
+            elif path.startswith("/api/docs/"):
+                q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+                return self._docs_get(path, q)
+            elif path.startswith("/repo/"):
+                try:
+                    name, _, rel = unquote(path[len("/repo/"):]).partition("/")
+                    f = self._inrepo(self._repo(name), rel)
+                except ValueError:
+                    return self.send_error(404)
+                if not f.is_file():
+                    return self.send_error(404)
+                data = f.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", mimetypes.guess_type(f.name)[0] or "application/octet-stream")
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(data)
             elif path.startswith("/shots/"):
                 out = self._cfg().out
                 f = (out / unquote(path[len("/shots/"):])).resolve()
@@ -211,6 +317,8 @@ def make_handler(state: State):
             body = json.loads(self.rfile.read(n) or b"{}")
             if path == "/api/pack":
                 return self._pack(body)
+            if path.startswith("/api/docs/"):
+                return self._docs_post(path, body)
             if path == "/api/cancel":
                 state.cancel = True
                 return self._json({"ok": True})

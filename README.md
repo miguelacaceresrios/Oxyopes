@@ -63,6 +63,30 @@ Selecciona capturas con `Ctrl+clic`, `Shift+clic` para un rango, `Ctrl+A` para t
 
 Los archivos van a Descargas.
 
+## Docs: READMEs y repos nuevos
+
+En la pestaña **Docs** salen todos los repos que están junto a la carpeta de Oxyopes, clasificados por tipo. Una perla al lado de cada repo indica cómo está su README: verde si está completo, amarilla si es corto, roja si no tiene.
+
+- **Editar:** elige un repo y edita su README, CHANGELOG o cualquier `.md` de `docs/`, con vista previa como en GitHub. `Ctrl+S` guarda, y la versión anterior queda respaldada en `.respaldos/`.
+- **Plantillas:** README completo o mínimo, CHANGELOG, Cómo colaborar, Arquitectura y Guía de uso. Se rellenan solas con el nombre, la descripción, cómo instalar y correr según el tipo, la estructura real de carpetas y las últimas capturas del proyecto.
+- **Capturas:** las elegidas se copian a `docs/capturas/` del repo y se insertan donde está el cursor.
+- **Nuevo repo:** eliges el tipo y se crea la carpeta con su estructura, README y CHANGELOG.
+
+| Tipo | Se reconoce por | Estructura de un repo nuevo |
+|---|---|---|
+| App web en Go | `go.mod` + `web/`, `static/` o `.html` | `cmd/<nombre>/`, `internal/web/`, `web/templates/`, `web/static/` |
+| API en Go | `go.mod` | `cmd/<nombre>/`, `internal/api/`, `internal/store/`, `.env.example` |
+| Sitio estático | `index.html` sin `package.json` | `index.html`, `css/`, `js/`, `assets/` |
+| App web con Node | `package.json` | `src/`, `public/`, Vite |
+| Extensión de navegador | `manifest.json` | `src/background.js`, `src/content.js`, `src/popup/`, `icons/` |
+| Rust | `Cargo.toml` | `src/main.rs` |
+| Python | `pyproject.toml` o `.py` | `<paquete>/`, `tests/` |
+| Juego en Godot | `project.godot` | `scenes/`, `scripts/`, `assets/`, `addons/` |
+| Monorepo | `apps/` + `deploy/` | `apps/`, `packages/`, `deploy/`, `docs/` |
+| Espacio de trabajo | varias subcarpetas con su propio repo | `docs/` |
+| Mod o menú de juego | nombre con *menu* o *mod* | `src/`, `assets/`, `docs/` |
+| Documentación u otro | lo demás | `docs/` |
+
 ## Configurar proyectos
 
 Los proyectos se definen en `oxyopes.toml`. Cada uno usa **una** de tres formas de cargarse:
