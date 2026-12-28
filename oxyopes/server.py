@@ -75,6 +75,19 @@ def gallery(out: Path) -> list[dict]:
 IDLE_EXIT = 150  # s sin la ventana abierta (los navegadores frenan los timers en segundo plano)
 
 
+LOCAL = {"127.0.0.1", "localhost"}
+
+
+def is_local(headers) -> bool:
+    """Solo atiende a la propia interfaz. Sin esto, cualquier página abierta en el navegador
+    podría mandar órdenes al servidor (borrar capturas, guardar archivos) o leer los repos
+    con DNS rebinding."""
+    if urlparse("//" + headers.get("Host", "")).hostname not in LOCAL:
+        return False
+    origin = headers.get("Origin")
+    return origin is None or urlparse(origin).netloc == headers.get("Host")
+
+
 def make_handler(state: State):
     class H(BaseHTTPRequestHandler):
         state = None  # se rellena abajo; el watchdog la lee
@@ -197,6 +210,8 @@ def make_handler(state: State):
             return "\n".join(lines)
 
         def do_GET(self):
+            if not is_local(self.headers):
+                return self.send_error(403)
             path = urlparse(self.path).path
             state.seen = time.monotonic()
             if path == "/":
@@ -328,6 +343,8 @@ def make_handler(state: State):
             self._json({"ok": True, "n": len(files)})
 
         def do_POST(self):
+            if not is_local(self.headers):
+                return self.send_error(403)
             path = urlparse(self.path).path
             n = int(self.headers.get("Content-Length", 0))
             body = json.loads(self.rfile.read(n) or b"{}")
