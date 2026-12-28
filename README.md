@@ -30,7 +30,7 @@ La interfaz se abre en su propia ventana (`http://127.0.0.1:4747`). En Windows c
 
 En la galería:
 
-- **Pasar el ratón** por una miniatura la recorre de arriba abajo.
+- **Pasar el ratón** por una miniatura, sin moverlo un momento, la recorre de arriba abajo.
 - **Clic** la abre en el visor. Ahí te mueves con ← →, pulsas `F` para el tamaño real y `Ctrl+C` para copiarla.
 - **Filtra** por proyecto, por tamaño o por texto (pulsa `/`).
 - Cada captura trae botones para **copiar**, **abrir su carpeta** y **borrar**.
@@ -40,7 +40,7 @@ Pulsa `?` para ver todos los atajos.
 
 ## Actualizaciones
 
-Si instalaste Oxyopes clonando el repo, se mantiene al día solo. Al abrirlo, y cada 30 minutos, revisa GitHub. Si hay mejoras, aparece un aviso verde arriba a la derecha con la lista de cambios; **Actualizar y reiniciar** baja la versión nueva, reinstala dependencias si cambiaron y recarga la ventana. Tus cambios locales, como tu `oxyopes.toml`, se guardan aparte y se vuelven a aplicar.
+Si instalaste Oxyopes clonando el repo, se mantiene al día solo. Al abrirlo, y cada 30 minutos, revisa GitHub. Si hay mejoras, aparece un aviso arriba a la derecha con la lista de cambios; **Actualizar y reiniciar** baja la versión nueva, reinstala dependencias si cambiaron y recarga la ventana. Tus cambios locales, como tu `oxyopes.toml`, se guardan aparte y se vuelven a aplicar.
 
 La galería también se actualiza en vivo: si aparecen o se borran capturas en la carpeta (desde la terminal, el explorador o una carpeta compartida), se refleja en segundos. La versión instalada se ve en la ayuda (`?`).
 
@@ -65,7 +65,7 @@ Los archivos van a Descargas.
 
 ## Docs: READMEs y repos nuevos
 
-En la pestaña **Docs** salen todos los repos que están junto a la carpeta de Oxyopes, clasificados por tipo. Una perla al lado de cada repo indica cómo está su README: verde si está completo, amarilla si es corto, roja si no tiene.
+En la pestaña **Docs** salen todos los repos que están junto a la carpeta de Oxyopes, clasificados por tipo. Al lado del nombre se avisa si el README está corto o si falta.
 
 - **Editar:** elige un repo y edita su README, CHANGELOG o cualquier `.md` de `docs/`, con vista previa como en GitHub. `Ctrl+S` guarda, y la versión anterior queda respaldada en `.respaldos/`.
 - **Plantillas:** README completo o mínimo, CHANGELOG, Cómo colaborar, Arquitectura y Guía de uso. Se rellenan solas con el nombre, la descripción, cómo instalar y correr según el tipo, la estructura real de carpetas y las últimas capturas del proyecto.

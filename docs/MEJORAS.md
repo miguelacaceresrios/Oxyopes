@@ -1,5 +1,7 @@
 # Rediseño de Oxyopes · tier list de mejoras
 
+> **Actualización, 27 dic 2026:** la parte visual de esta lista (vidrio, cielo, perlas, dock flotante) se reemplazó por una interfaz neutra para uso prolongado. Las funciones siguen igual.
+
 Todas aplicadas en `oxyopes/ui/index.html`.
 
 ## S · cambian cómo se siente la app
