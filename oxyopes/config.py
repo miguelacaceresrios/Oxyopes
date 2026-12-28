@@ -44,6 +44,7 @@ class Config:
     out: Path
     viewports: dict[str, tuple[int, int]]
     projects: dict[str, Project]
+    missing: dict[str, str] = field(default_factory=dict)  # proyectos sin su carpeta en este equipo
 
 
 class ConfigError(ValueError):
@@ -69,6 +70,7 @@ def load(path: str | Path = "oxyopes.toml") -> Config:
         viewports[k] = (v[0], v[1])
 
     projects: dict[str, Project] = {}
+    missing: dict[str, str] = {}
     for name, p in data.get("projects", {}).items():
         modes = [k for k in ("base", "dir", "run") if k in p]
         if len(modes) != 1:
@@ -80,10 +82,11 @@ def load(path: str | Path = "oxyopes.toml") -> Config:
             page_route = "/" if folder.name.lower() == "index.html" else "/" + folder.name
             folder = folder.parent
         cwd = _path(path.parent, p.get("cwd", ".")) if "run" in p else None
-        if folder and not folder.is_dir():
-            raise ConfigError(f"proyecto '{name}': no existe la carpeta {folder}")
-        if cwd and not cwd.is_dir():
-            raise ConfigError(f"proyecto '{name}': no existe cwd {cwd}")
+        # Las carpetas cambian de un equipo a otro: que falte una no impide usar el resto.
+        absent = next((f for f in (folder, cwd) if f and not f.is_dir()), None)
+        if absent:
+            missing[name] = f"no existe la carpeta {absent}"
+            continue
         if "run" in p and not isinstance(p.get("port"), int):
             raise ConfigError(f"proyecto '{name}': con run hay que indicar port")
         vps = p.get("viewports", d.get("viewports", ["desktop"]))
@@ -111,4 +114,4 @@ def load(path: str | Path = "oxyopes.toml") -> Config:
         )
 
     out = (path.parent / d.get("out", "capturas")).resolve()
-    return Config(path=path, out=out, viewports=viewports, projects=projects)
+    return Config(path=path, out=out, viewports=viewports, projects=projects, missing=missing)
