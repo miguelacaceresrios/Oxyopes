@@ -119,7 +119,7 @@ Opciones por proyecto (o para todos en `[defaults]`):
 | `format` | `png` o `webp` |
 | `ready_timeout` | Segundos de espera para que un `run` responda |
 
-> **Equipo:** las rutas de `dir` y `cwd` dependen de dónde tenga cada quien sus carpetas. Ajusta tu `oxyopes.toml` local.
+> **Equipo:** las rutas de `dir` y `cwd` dependen de dónde tenga cada quien sus carpetas. Los proyectos cuya carpeta no existe se omiten (`oxyopes list` dice cuáles). Ajusta tu `oxyopes.toml` local.
 
 Las capturas se guardan en `capturas/<proyecto>/<fecha>/<ruta>@<tamaño>.png`.
 

@@ -41,9 +41,13 @@ def main() -> None:
     elif a.cmd == "list":
         for p in cfg.projects.values():
             print(f"{p.name:<20} {p.source}  [{len(p.routes)} rutas · {', '.join(p.viewports)}]")
+        for name, why in cfg.missing.items():
+            print(f"{name:<20} omitido: {why}")
     elif a.cmd == "snap":
         names = list(cfg.projects) if a.all or not a.projects else a.projects
         for n in names:
+            if n in cfg.missing:
+                sys.exit(f"proyecto '{n}': {cfg.missing[n]}")
             if n not in cfg.projects:
                 sys.exit(f"proyecto desconocido: {n}")
 
