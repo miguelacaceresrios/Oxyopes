@@ -161,6 +161,22 @@ def make_handler(state: State):
                         bak.write_bytes(f.read_bytes())
                     f.write_text(body.get("content", ""), encoding="utf-8", newline="\n")
                     return self._json({"ok": True, "path": rel})
+                if path == "/api/docs/audit":
+                    return self._json({"missing": docs.audit(body.get("content", ""), docs.detect(d))})
+                if path == "/api/docs/changes":  # documentos con cambios sin commit
+                    if not (d / ".git").exists():
+                        return self._json({"git": False, "files": []})
+                    r = _git(d, "status", "--porcelain", "-uall")
+                    files = [l[3:].strip('"') for l in r.splitlines() if l[3:].lower().endswith((".md", ".txt", ".png", ".jpg", ".jpeg", ".webp"))]
+                    return self._json({"git": True, "files": files})
+                if path == "/api/docs/commit":
+                    files = [str(self._inrepo(d, f).relative_to(d)) for f in body.get("files", [])]
+                    msg = (body.get("message") or "").strip()
+                    if not files or not msg:
+                        raise ValueError("Falta el mensaje o los archivos")
+                    _git(d, "add", "--", *files)
+                    _git(d, "commit", "-m", msg, "--", *files)
+                    return self._json({"ok": True, "commit": _git(d, "log", "-1", "--format=%h").strip()})
                 if path == "/api/docs/reveal":
                     rel = body.get("path")
                     reveal(self._inrepo(d, rel) if rel and self._inrepo(d, rel).exists() else d)
@@ -403,6 +419,17 @@ def relaunch(state: State, port: int) -> bool:
         return True
     except OSError:
         return False
+
+
+def _git(d: Path, *args: str) -> str:
+    """Corre git en el repo sin abrir consola; si falla, devuelve su mensaje como error."""
+    import subprocess
+    flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+    r = subprocess.run(["git", "-C", str(d), *args], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", creationflags=flags, timeout=60)
+    if r.returncode:
+        raise ValueError((r.stderr or r.stdout).strip().splitlines()[-1] if (r.stderr or r.stdout).strip() else "git falló")
+    return r.stdout
 
 
 def reveal(f: Path) -> None:

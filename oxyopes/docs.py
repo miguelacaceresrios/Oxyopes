@@ -229,9 +229,27 @@ def repos(root: Path) -> list[dict]:
         k = detect(d)
         readme = next((f for f in README_NAMES if (d / f).exists()), None)
         size = (d / readme).stat().st_size if readme else 0
+        miss = audit((d / readme).read_text(encoding="utf-8", errors="replace"), k) if readme else []
         out.append({"name": d.name, "kind": k, "git": (d / ".git").exists(), "readme": readme,
-                    "readme_kb": round(size / 1024, 1), "thin": size < 600, "desc": describe(d)})
+                    "readme_kb": round(size / 1024, 1), "thin": size < 600 or bool(miss), "missing": miss,
+                    "desc": describe(d)})
     return out
+
+
+# Secciones que un README de código necesita para que otro pueda usarlo sin preguntar
+NEEDS = {
+    "Instalar": r"instal|requisit|setup|empezar|getting started|descarg",
+    "Uso": r"\buso\b|usar|correr|ejecutar|c[oó]mo se usa|usage|run|desarroll|arrancar",
+}
+NO_CODE = {"docs", "workspace"}
+
+
+def audit(text: str, kind: str) -> list[str]:
+    """Devuelve las secciones clave que le faltan al README (por sus títulos)."""
+    if kind in NO_CODE:
+        return []
+    heads = " ".join(re.findall(r"^#{1,4}\s+(.+)$", text, re.M)).lower()
+    return [name for name, pat in NEEDS.items() if not re.search(pat, heads)]
 
 
 def tree(d: Path, depth: int = 2, limit: int = 40) -> str:

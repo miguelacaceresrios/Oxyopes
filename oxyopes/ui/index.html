@@ -357,7 +357,8 @@
   .dhealth .bar2 { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: var(--well); margin-bottom: 8px; }
   .dhealth .bar2 i { display: block; } .dhealth .ok { background: var(--green); } .dhealth .thin { background: var(--warn); } .dhealth .none { background: var(--red); }
   .dseg { display: flex; border: 1px solid var(--line2); border-radius: var(--r); overflow: hidden; }
-  .dseg button { flex: 1; height: 30px; border: 0; background: var(--panel); font-size: 13px; color: var(--dim); padding: 0 6px; white-space: nowrap; }
+  .dseg button { flex: 1 1 auto; height: 30px; border: 0; background: var(--panel); font-size: 12.5px; color: var(--dim); padding: 0 4px; white-space: nowrap; }
+  .dseg button b { margin-left: 3px !important; }
   .dseg button + button { border-left: 1px solid var(--line); }
   .dseg button:hover { background: var(--hover); color: var(--ink); }
   .dseg button.on { background: var(--sel); color: var(--ink); font-weight: 600; }
@@ -386,6 +387,17 @@
   /* sin repo abierto, la portada ocupa también el lugar de la vista previa */
   #docs:has(.deditor.none) { grid-template-columns: var(--side) minmax(0, 1fr); }
   #docs:has(.deditor.none) .dprevpane { display: none; }
+  .dback { display: block; padding: 0; margin-bottom: 4px; background: none; border: 0; color: var(--dim); font-size: 13px; }
+  .dback:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .dbar .title .dmiss { display: block; color: var(--warn); font-weight: 600; } .dbar .title .dmiss:empty { display: none; }
+  #dprevbtn { display: none; } body.docs.showprev #dprevbtn { color: var(--ink); background: var(--sel); }
+  #dcommit[hidden] { display: none; }
+  #dcommit .cn { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--sel); font-size: 12px; display: grid; place-items: center; }
+  .dlg.small > div { width: 480px; } .dlg .row { margin-top: 18px; }
+  .inerr { color: var(--red); font-size: 13px; min-height: 18px; margin-top: 6px; }
+  .gfiles { display: grid; gap: 4px; margin: 14px 0; max-height: 220px; overflow: auto; }
+  .gfiles label { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r); font: 13px var(--mono); cursor: pointer; }
+  .gfiles label:hover { background: var(--hover); } .gfiles input { accent-color: var(--accent); }
   .snips::before { content: "Insertar"; font-size: 12px; font-weight: 600; color: var(--faint); text-transform: uppercase; letter-spacing: .04em; margin-right: 6px; }
   .snips button { height: 26px; padding: 0 7px; background: none; border: 1px solid transparent; border-radius: var(--r); color: var(--dim); font-size: 13.5px; }
   .snips button:hover { color: var(--ink); background: var(--panel); border-color: var(--line); }
@@ -418,7 +430,11 @@
     .modes svg, .size svg, .actions .field { display: none; }
     .toolbar .field:not(.sel) { width: 180px; } .size input { width: 80px; }
     #docs { grid-template-columns: var(--side) minmax(0, 1fr); } .dprevpane { display: none; }
-    body.docs.showprev .dprevpane { display: flex; }
+    #dprevbtn { display: inline-flex; }
+    /* en pantalla angosta la vista previa toma el lugar del editor, con la barra arriba */
+    body.docs.showprev .deditor > :not(.dbar):not(.dprevpane) { display: none; }
+    body.docs.showprev .deditor .dprevpane { display: flex; flex: 1; min-height: 0; }
+    body.docs.showprev .deditor .dprevpane .dhead { display: none; }
   }
   @media (max-width: 900px) {
     body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
@@ -468,7 +484,9 @@
   <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5Z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></symbol>
   <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></symbol>
-  <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/></symbol>
+  <symbol id="i-commit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><path d="M3 12h5.5M15.5 12H21"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-warn"viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/></symbol>
 </svg>
 
 <header>
@@ -542,11 +560,13 @@
   <div class="dpane deditor none" id="deditor">
     <div class="dempty"><div class="dhome" id="dhome"></div></div>
     <div class="dbar">
-      <div class="title"><b id="dname"></b><small id="dkind"></small></div>
+      <div class="title"><button class="dback" id="dback" title="Volver a la portada de Docs (Esc)">‹ Todos los repos</button><b id="dname"></b><small id="dkind"></small><small class="dmiss" id="dmiss"></small></div>
       <label class="field sel" title="Documento"><select id="dfile"></select></label>
       <label class="field sel" title="Rellenar con una plantilla"><select id="dtpl"></select></label>
       <button class="btn" id="dshots" title="Insertar capturas de la galería"><svg><use href="#i-image"/></svg>Capturas</button>
       <button class="btn ghost icon" id="dreveal" title="Abrir la carpeta del repo" aria-label="Abrir carpeta"><svg><use href="#i-folder"/></svg></button>
+      <button class="btn ghost icon" id="dprevbtn" title="Ver vista previa" aria-label="Vista previa" aria-pressed="false"><svg><use href="#i-eye"/></svg></button>
+      <button class="btn" id="dcommit" title="Hacer commit de los documentos cambiados" hidden><svg><use href="#i-commit"/></svg>Commit<b class="cn" id="dcn"></b></button>
       <button class="btn primary" id="dsave" title="Guardar (Ctrl+S)"><svg><use href="#i-save"/></svg>Guardar</button>
     </div>
     <div class="snips" id="dsnips">
@@ -571,6 +591,20 @@
     <pre class="ntree" id="ntree"></pre>
   </div>
   <div class="row"><button class="btn ghost" id="nno">Cancelar</button><button class="btn primary" id="nyes"><svg><use href="#i-plus"/></svg>Crear repo</button></div>
+</div></div>
+
+<div class="dlg small" id="inDlg"><div role="dialog" aria-modal="true" aria-labelledby="inT">
+  <h3 id="inT"></h3><p class="sub" id="inS"></p>
+  <label class="field" style="margin-top:14px"><input id="inV" spellcheck="false"></label>
+  <p class="inerr" id="inE"></p>
+  <div class="row"><button class="btn ghost" id="inNo">Cancelar</button><button class="btn primary" id="inYes">Aceptar</button></div>
+</div></div>
+
+<div class="dlg small" id="gitDlg"><div role="dialog" aria-modal="true" aria-label="Commit">
+  <h3>Commit de documentación</h3><p class="sub">Solo entran los archivos marcados. No se sube a GitHub: el push sigue siendo tuyo.</p>
+  <div class="gfiles" id="gfiles"></div>
+  <label class="field"><input id="gmsg" spellcheck="false" placeholder="Mensaje del commit"></label>
+  <div class="row"><button class="btn ghost" id="gno">Cancelar</button><button class="btn primary" id="gyes"><svg><use href="#i-commit"/></svg>Hacer commit</button></div>
 </div></div>
 
 <div class="dlg" id="shotDlg"><div role="dialog" aria-modal="true" aria-label="Insertar capturas">
@@ -1318,15 +1352,15 @@ function renderRepos() {
   const h = { ok: 0, thin: 0, none: 0 }; byKind.forEach(r => h[health(r)]++);
   const tot = byKind.length || 1;
   $("#dbar").innerHTML = ["ok", "thin", "none"].map(s => `<i class="${s}" style="width:${h[s] / tot * 100}%"></i>`).join("");
-  $("#dbar").title = `${h.ok} completos · ${h.thin} cortos · ${h.none} sin README`;
-  $("#dseg").innerHTML = [["", "Todos", byKind.length], ["none", "Sin README", h.none], ["thin", "Cortos", h.thin]]
+  $("#dbar").title = `${h.ok} completos · ${h.thin} a medias · ${h.none} sin README`;
+  $("#dseg").innerHTML = [["", "Todos", byKind.length], ["none", "Sin README", h.none], ["thin", "A medias", h.thin]]
     .map(([k, l, n]) => `<button data-h="${k}" class="${(D.health || "") === k ? "on" : ""}" aria-pressed="${(D.health || "") === k}">${l}<b>${n}</b></button>`).join("");
   $$("#dseg button").forEach(b => b.onclick = () => { D.health = b.dataset.h || null; store.set("dhealth", D.health); renderRepos(); });
   const list = byKind.filter(r => !D.health || health(r) === D.health);
   $("#dN").textContent = list.length;
   $("#dlist").innerHTML = list.map(r => {
     const k = D.kinds[r.kind], st = health(r);
-    const lab = st === "none" ? "sin README" : st === "thin" ? "README corto" : "";
+    const lab = st === "none" ? "sin README" : st === "thin" ? (r.missing?.length ? "falta " + r.missing.join(" y ").toLowerCase() : "README corto") : "";
     return `<div class="drepo ${D.cur === r.name ? "on" : ""}" data-n="${esc(r.name)}" tabindex="0" title="${esc(r.desc || k.about)}">
       <span class="ico"><svg><use href="#${KICON[k.icon] || "i-doc"}"/></svg></span>
       <div><b>${esc(r.name)}</b><small>${lab ? `<span class="st ${st}">${lab}</span> · ` : ""}${esc(k.label)}${r.git ? "" : " · sin git"}</small></div></div>`;
@@ -1344,7 +1378,7 @@ function renderHome() {
     <p>Elige un repo a la izquierda, o empieza por uno de los que faltan. Los que no tienen README se abren con uno ya armado.</p>
     <div class="big"><b>${ok}</b> de ${all.length} READMEs listos</div>
     <div class="dhealth" style="padding:0"><div class="bar2">${["ok", "thin", "none"].map(s => `<i class="${s}" style="width:${h[s] / (all.length || 1) * 100}%"></i>`).join("")}</div></div>
-    ${todo.length ? `<h4>Por hacer · ${todo.length}</h4><div class="dtodo">${todo.slice(0, 6).map(r => `<button data-n="${esc(r.name)}"><i style="background:var(--${health(r) === "none" ? "red" : "warn"})"></i>${esc(r.name)}<span>${health(r) === "none" ? "sin README" : "corto"}</span></button>`).join("")}</div>` : `<p><b style="color:var(--green)">Todos los READMEs están listos.</b></p>`}
+    ${todo.length ? `<h4>Por hacer · ${todo.length}</h4><div class="dtodo">${todo.slice(0, 6).map(r => `<button data-n="${esc(r.name)}"><i style="background:var(--${health(r) === "none" ? "red" : "warn"})"></i>${esc(r.name)}<span>${health(r) === "none" ? "sin README" : r.missing?.length ? "falta " + r.missing.join(" y ").toLowerCase() : "corto"}</span></button>`).join("")}</div>` : `<p><b style="color:var(--green)">Todos los READMEs están listos.</b></p>`}
     <button class="btn" id="dhnew"><svg><use href="#i-plus"/></svg>Crear un repo nuevo</button>`;
   $$("#dhome .dtodo button").forEach(b => b.onclick = () => openRepo(b.dataset.n));
   $("#dhnew").onclick = () => $("#dnew").click();
@@ -1365,6 +1399,7 @@ async function openRepo(name, file) {
   renderRepos();
   $(".drepo.on")?.scrollIntoView({ block: "nearest" });
   await openFile(file || files[0]);
+  refreshChanges();
 }
 async function openFile(path) {
   let r; try { r = await api(`/api/docs/file?name=${encodeURIComponent(D.cur)}&path=${encodeURIComponent(path)}`); } catch (e) { return toast(e.message); }
@@ -1380,8 +1415,9 @@ async function openFile(path) {
 $("#dfile").onchange = async e => {
   let v = e.target.value;
   if (v === "+") {
-    v = prompt("Nombre del documento (por ejemplo docs/DESPLIEGUE.md):", "docs/");
-    if (!v || !/\.md$/i.test(v)) { $("#dfile").value = D.file; return; }
+    v = await inputDlg("Documento nuevo", `Ruta dentro de ${D.cur}. Si coincide con una plantilla (CHANGELOG.md, docs/USO.md…) se abre ya rellenado.`, "docs/",
+      x => !/\.md$/i.test(x) ? "Tiene que terminar en .md" : /(^|\/)\.\.(\/|$)|^\//.test(x) ? "Tiene que quedar dentro del repo" : "");
+    if (!v) { $("#dfile").value = D.file; return; }
     $("#dfile").insertAdjacentHTML("afterbegin", `<option>${esc(v)}</option>`);
   }
   if (dirty() && !await askSave()) { $("#dfile").value = D.file; return; }
@@ -1418,8 +1454,77 @@ async function saveDoc() {
   D.saved = $("#dtext").value; syncDoc();
   toast(`${D.file} guardado en ${D.cur}`, true);
   const r = D.repos.find(x => x.name === D.cur);
-  if (r && /^(readme|leeme)\.md$/i.test(D.file)) { r.readme = D.file; r.thin = D.saved.length < 600; renderRepos(); }
+  if (r && /^(readme|leeme)\.md$/i.test(D.file)) { r.readme = D.file; r.missing = audit(D.saved); r.thin = D.saved.length < 600 || r.missing.length > 0; renderRepos(); }
+  refreshChanges();
 }
+
+// Secciones que un README de código necesita (lo mismo que revisa docs.py)
+const NEEDS = { Instalar: /instal|requisit|setup|empezar|getting started|descarg/, Uso: /\buso\b|usar|correr|ejecutar|c[oó]mo se usa|usage|run|desarroll|arrancar/ };
+function audit(text) {
+  if (["docs", "workspace"].includes(D.info?.kind)) return [];
+  const heads = (text.match(/^#{1,4}\s+.+$/gm) || []).join(" ").toLowerCase();
+  return Object.entries(NEEDS).filter(([, re]) => !re.test(heads)).map(([n]) => n);
+}
+
+// Volver a la portada
+async function goHome() {
+  if (dirty() && !await askSave()) return;
+  D.cur = null; D.info = null; showPrev(false);
+  $("#deditor").classList.add("none"); renderRepos();
+}
+$("#dback").onclick = goHome;
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || !document.body.classList.contains("docs") || !D.cur) return;
+  if ($(".dlg.open, .confirm.open, .help.open") || e.target.closest("textarea, input, select")) return;
+  goHome();
+});
+
+// Diálogo de texto propio (en lugar de prompt())
+function inputDlg(title, sub, value = "", check = () => "") {
+  $("#inT").textContent = title; $("#inS").textContent = sub; $("#inE").textContent = "";
+  const i = $("#inV"); i.value = value; $("#inDlg").classList.add("open"); i.focus(); i.setSelectionRange(value.length, value.length);
+  return new Promise(res => {
+    const done = v => { $("#inDlg").classList.remove("open"); i.onkeydown = null; res(v); };
+    const ok = () => { const v = i.value.trim(), err = check(v); if (err) { $("#inE").textContent = err; return i.focus(); } done(v); };
+    $("#inYes").onclick = ok; $("#inNo").onclick = () => done(null);
+    i.onkeydown = e => { if (e.key === "Enter") ok(); if (e.key === "Escape") done(null); };
+  });
+}
+
+// Commit de documentos desde Docs (sin push)
+async function refreshChanges() {
+  const b = $("#dcommit"); b.hidden = true; D.changes = [];
+  if (!D.cur) return;
+  let r; try { r = await api("/api/docs/changes", { name: D.cur }); } catch { return; }
+  D.changes = r.files; b.hidden = !r.git || !r.files.length; $("#dcn").textContent = r.files.length;
+}
+$("#dcommit").onclick = async () => {
+  if (dirty()) await saveDoc();
+  if (!D.changes.length) return;
+  $("#gfiles").innerHTML = D.changes.map(f => `<label><input type="checkbox" checked value="${esc(f)}">${esc(f)}</label>`).join("");
+  const docsOnly = D.changes.filter(f => /\.md$/i.test(f));
+  $("#gmsg").value = docsOnly.length === 1 && D.changes.length === 1 ? `Docs: actualiza ${docsOnly[0]}` : "Docs: actualiza la documentación";
+  $("#gitDlg").classList.add("open"); $("#gmsg").focus();
+};
+$("#gno").onclick = () => $("#gitDlg").classList.remove("open");
+$("#gmsg").onkeydown = e => e.key === "Enter" && $("#gyes").click();
+$("#gyes").onclick = async () => {
+  const files = $$("#gfiles input:checked").map(i => i.value), message = $("#gmsg").value.trim();
+  if (!files.length || !message) return toast("Marca algún archivo y escribe el mensaje");
+  let r; try { r = await api("/api/docs/commit", { name: D.cur, files, message }); } catch (e) { return toast(e.message); }
+  $("#gitDlg").classList.remove("open");
+  toast(`Commit ${r.commit} en ${D.cur} · falta el push`, true); refreshChanges();
+};
+
+// Vista previa en pantallas angostas
+// (la vista previa se mueve dentro del editor mientras está activa y vuelve a su sitio al cerrarla)
+function showPrev(on) {
+  document.body.classList.toggle("showprev", on); $("#dprevbtn").setAttribute("aria-pressed", on);
+  const pane = $(".dprevpane");
+  if (on) $(".dbar").after(pane); else $("#docs").append(pane);
+}
+$("#dprevbtn").onclick = () => showPrev(!document.body.classList.contains("showprev"));
+matchMedia("(max-width: 1240px)").addEventListener("change", e => { if (!e.matches) showPrev(false); });
 $("#dsave").onclick = saveDoc;
 $("#dreveal").onclick = () => api("/api/docs/reveal", { name: D.cur, path: D.file }).catch(e => toast(e.message));
 async function askSave() {
@@ -1456,6 +1561,8 @@ function syncDoc() {
   const d = dirty();
   $("#dstate").innerHTML = d ? `<span class="dirty">● sin guardar</span> · Ctrl+S` : D.saved ? `<span class="saved">✓ guardado</span>` : "";
   $("#dpath").textContent = D.cur ? `${D.cur}/${D.file}` : "";
+  const miss = /^(readme|leeme)\.md$/i.test(D.file || "") ? audit(v) : [];
+  $("#dmiss").textContent = miss.length ? `Le falta una sección de ${miss.join(" y ")} — usa la plantilla o “Sección”` : "";
   $("#dcount").textContent = `${v.split("\n").length} líneas · ${v.split(/\s+/).filter(Boolean).length} palabras`;
 }
 // La vista previa sigue al editor: misma proporción de desplazamiento
